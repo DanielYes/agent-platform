@@ -6,10 +6,11 @@ Plataforma central de agentes de desarrollo para proyectos en **GitHub y AWS**, 
 
 Incluye:
 
-- **15 subagentes de Claude Code**, instalables como plugin desde este mismo repositorio (que también es un marketplace).
+- **16 subagentes de Claude Code**, instalables como plugin desde este mismo repositorio (que también es un marketplace).
 - **Workflows reutilizables** de GitHub Actions: CI de Python, escaneo de seguridad, despliegue a AWS con OIDC y workflows que disparan a los agentes.
 - **IaC (CDK en Python)** para el proveedor OIDC de GitHub y un rol de mínimo privilegio por agente.
 - **Plantillas** de `AGENTS.md` y `agents.yaml` para cada proyecto.
+- **Fábrica de agentes** ([`fabrica/`](fabrica/README.md)): vista 3D en vivo de qué agente está trabajando, en qué proyecto y en qué máquina, más los issues, PRs y runs de los repos. Corre en un equipo de la red local; el hook que la alimenta viene con el plugin y está inactivo hasta que configuras `FABRICA_URL`.
 
 ## Agentes
 
@@ -31,6 +32,7 @@ Cada agente define su propósito, cuándo se activa, qué contexto del proyecto 
 | 03-validacion | `seguridad` | Detecta vulnerabilidades, secretos expuestos y permisos IAM excesivos | `docs/seguridad.md` | bandit, pip-audit, detección de secretos, revisión de IAM |
 | 04-operacion | `observabilidad` | Diagnostica errores en producción a partir de logs y alarmas | `docs/runbooks/` | Analiza logs y alarmas de CloudWatch; abre issues con diagnóstico |
 | 04-operacion | `costos` | Controla el gasto de AWS frente al presupuesto y estima el costo de cada cambio | `agents.yaml` (presupuesto) | Revisa costos y estima el impacto de cambios de infra |
+| 04-operacion | `servidores` | Revisa y diagnostica servidores Linux por SSH | `docs/servidores.md`, `docs/runbooks/` | Solo lectura por defecto; cada cambio con confirmación explícita; nunca toca credenciales |
 | 04-operacion | `documentacion` | Mantiene la documentación al día después de cada merge | `docs/`, `README` | Actualiza docs y changelog tras cada merge |
 
 ### Proyectos con varios repositorios
