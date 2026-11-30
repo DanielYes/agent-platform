@@ -31,6 +31,28 @@ en una red local: el servidor, la página 3D y la configuración de cada máquin
 Una tarea sin evento de fin durante 30 minutos (sesión cerrada, equipo apagado) pasa a
 `perdida` y sale de la planta.
 
+## 0. Preparar el equipo servidor
+
+`preparar_servidor.sh` revisa el hardware, verifica Python 3.10+, git y gh, y comprueba que
+cada token de GitHub tenga acceso a los repos de su dueño. Luego clona los repos de una
+lista. No instala AWS CLI: el servidor no guarda credenciales de AWS. Puedes ejecutarlo
+varias veces sin problema, porque los repos que ya existen solo se actualizan.
+
+Las credenciales son un token fine-grained por dueño (usuario u organización), no una
+sesión de `gh` con tu cuenta personal, que daría acceso a todas tus organizaciones. Van en
+`~/.config/fabrica/github-tokens` con permisos 600, una línea `<owner> <token>` por dueño.
+Si la organización exige aprobar los tokens, el script falla en ese dueño hasta que un
+owner lo apruebe.
+
+```bash
+./preparar_servidor.sh ~/fabrica-repos.txt         # solo verifica y clona
+./preparar_servidor.sh --instalar ~/fabrica-repos.txt   # además instala lo que falte (apt)
+```
+
+La lista va **fuera de este repositorio** porque nombra proyectos concretos. Lleva una
+línea por repo con el formato `<carpeta-relativa> <owner/repo>`. Por defecto los repos se
+clonan en `~/proyectos`; el segundo argumento cambia el destino.
+
 ## 1. Instalar el servidor
 
 En el equipo que queda siempre encendido, con Python 3.10+ y `gh` autenticado
