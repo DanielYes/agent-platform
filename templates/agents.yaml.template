@@ -76,5 +76,7 @@ agentes:
     enabled: false
     presupuesto_mensual_usd: 100
     umbral_alerta_pct: 80
+  servidores:
+    enabled: false
   documentacion:
     enabled: true

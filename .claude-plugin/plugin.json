@@ -25,6 +25,7 @@
     "./agents/03-validacion/seguridad.md",
     "./agents/04-operacion/observabilidad.md",
     "./agents/04-operacion/costos.md",
+    "./agents/04-operacion/servidores.md",
     "./agents/04-operacion/documentacion.md"
   ]
 }
