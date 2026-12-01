@@ -7,3 +7,5 @@ cdk.out/
 .DS_Store
 fabrica/*.db
 fabrica/*.db-journal
+fabrica/poc/mediciones.jsonl
+.claude/worktrees/
