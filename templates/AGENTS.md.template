@@ -50,6 +50,16 @@ Opcional. Llénalo solo si el proyecto exige un formato de entregable propio; si
 - Generar: TODO(humano): comando.
 - Estructura obligatoria y reglas de contenido: TODO(humano).
 
+## Documentación
+
+Opcional. Llénalo solo si el proyecto exige un formato propio para algún documento (p. ej. documentación de API para clientes en PDF); si no, `documentacion` usa Markdown en `README.md` y `docs/`.
+
+- Tipos de documento y a quién van dirigidos: TODO(humano): p. ej. "API para clientes (externo, de usted)", "docs del equipo (interno, de tú)".
+- Plantilla de cada tipo: TODO(humano): ruta (no se modifica).
+- Fuentes y entregable final: TODO(humano): rutas y formato.
+- Generar: TODO(humano): comando.
+- Estructura obligatoria, versionado y estilo: TODO(humano), o la ruta de la guía que los define.
+
 ## Trampas conocidas
 
 - TODO(humano): p. ej. "La variable X debe existir aunque esté vacía o el import falla".
