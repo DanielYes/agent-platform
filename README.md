@@ -33,7 +33,7 @@ Cada agente define su propósito, cuándo se activa, qué contexto del proyecto 
 | 04-operacion | `observabilidad` | Diagnostica errores en producción a partir de logs y alarmas | `docs/runbooks/` | Analiza logs y alarmas de CloudWatch; abre issues con diagnóstico |
 | 04-operacion | `costos` | Controla el gasto de AWS frente al presupuesto y estima el costo de cada cambio | `agents.yaml` (presupuesto) | Revisa costos y estima el impacto de cambios de infra |
 | 04-operacion | `servidores` | Revisa y diagnostica servidores Linux por SSH | `docs/servidores.md`, `docs/runbooks/` | Solo lectura por defecto; cada cambio con confirmación explícita; nunca toca credenciales |
-| 04-operacion | `documentacion` | Mantiene la documentación al día después de cada merge | `docs/`, `README` | Actualiza docs y changelog tras cada merge |
+| 04-operacion | `documentacion` | Mantiene la documentación al día después de cada merge y produce documentos formales en el formato de la empresa del proyecto | sección "Documentación" de `AGENTS.md`/`CLAUDE.md`, `docs/`, `README` | Actualiza docs y changelog tras cada merge; genera documentos con la plantilla del proyecto sin modificarla |
 
 ### Proyectos con varios repositorios
 

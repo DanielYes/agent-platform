@@ -20,6 +20,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Changed
 
+- `documentacion` produce documentos formales con la plantilla, la estructura y el estilo que defina el proyecto en la sección "Documentación" de `AGENTS.md` o `CLAUDE.md`, y pasa a usar el modelo `sonnet`. La plantilla `AGENTS.md.template` incluye esa sección.
 - **Incompatible:** `desarrollador-python` pasa a llamarse `desarrollador-backend` y admite Python o Node. Actualiza `agents.yaml` y cualquier invocación por nombre.
 - `qa` usa el framework de pruebas del proyecto en vez de asumir pytest, y no introduce uno nuevo sin aprobación.
 - Los agentes aceptan `CLAUDE.md` como alternativa a `AGENTS.md`.
