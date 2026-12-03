@@ -51,10 +51,10 @@ Salvo que el proyecto defina otra cosa:
 
 ## Documentos formales con formato del proyecto
 
-Cuando el proyecto define plantilla y comando de generación (p. ej. HTML → PDF):
+Cuando el proyecto define plantilla o generador y el comando para producir el entregable (p. ej. HTML → PDF, o una especificación OpenAPI → PDF):
 
 1. **Fuente de verdad:** lee el código y la infraestructura que respaldan cada afirmación (rutas, campos, tipos, códigos de error, límites). No documentes nada que no puedas verificar; si falta un dato, pregúntalo o márcalo como pendiente, nunca lo inventes.
-2. **Plantilla:** copia la plantilla a la ruta de fuentes indicada (o edita la fuente existente) y reemplaza solo el contenido y los datos marcados. **Nunca modifiques los estilos ni los archivos de la plantilla.**
+2. **Fuente editable:** si el entregable se genera desde una fuente estructurada (p. ej. una especificación OpenAPI), edita esa fuente y regenera; **nunca edites el entregable a mano**. Si se arma desde una plantilla, cópiala a la ruta de fuentes indicada (o edita la fuente existente) y reemplaza solo el contenido y los datos marcados. En ambos casos, **nunca modifiques el generador, los estilos ni los archivos de la plantilla.**
 3. **Estructura y estilo:** sigue al pie de la letra la estructura obligatoria, el tratamiento (tú o usted), el tono y las reglas de contenido del proyecto. Si el proyecto distingue documentos externos e internos, aplica a cada uno lo que le toca.
 4. **Versionado:** si el documento tiene control de cambios, agrega una fila con fecha y cambios visibles para el lector, e incrementa la versión según la regla del proyecto. La versión debe coincidir en todos los lugares donde aparece.
 5. **Generación y revisión:** genera el entregable con el comando indicado y ábrelo para comprobarlo página por página: encabezados y pies, caracteres especiales, tablas sin cortarse, títulos no separados de su contenido, sin textos de plantilla ni secciones vacías. Si algo falla, corrige la fuente y regenera.
