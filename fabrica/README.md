@@ -24,9 +24,43 @@ en una red local: el servidor, la página 3D y la configuración de cada máquin
   máquina.** Si `FABRICA_URL` no está definida, no hace nada.
 - **Servidor** (`servidor.py`): solo librería estándar de Python 3.10+, sin
   dependencias. Guarda las tareas en SQLite y borra el historial de más de 24 h.
-- **Página** (`index.html`): three.js desde jsDelivr (el navegador necesita internet).
-  Cada agente es una estación; cada tarea activa, un trabajador del color de su
-  máquina. Los PRs abiertos van en la cinta y los issues en pilas por repo.
+- **Página** (`index.html`): three.js 0.170 desde jsDelivr (el navegador necesita internet).
+  Cada agente es una máquina que se enciende cuando trabaja.
+
+La página tiene dos vistas, que se alternan arriba a la derecha:
+
+- **Planta:** una maqueta blanca donde las máquinas en verde están trabajando. EVI tiene una plaza propia y cada
+  agente es una **máquina** según su rol: tanques de prueba (qa), bóveda con radar (seguridad),
+  banda con prensa (cicd), grúa (infraestructura), racks (servidores), imprenta (documentación),
+  entre otras. Un agente nuevo sin máquina propia recibe una turbina genérica; para darle una,
+  agrega su función en `MAQUINAS`.
+  - **Apagada:** blanca y quieta. **Trabajando:** verde y en movimiento. Al terminar da un
+    destello; si la tarea se pierde o el encargo falla, parpadea en rojo. Al empezar una tarea, una
+    luz verde viaja desde EVI hasta la máquina.
+  - **Jerarquía:** se lee por tono, no por color: la plataforma es el área, las losas más claras son
+    sus zonas y cada agente tiene una base con borde verde. Los nombres de áreas y zonas van en el
+    borde más cercano a quien mira.
+  - **Nombre del agente:** aparece al pasar el puntero, al elegirlo o mientras trabaja.
+  - **Moverse:** arrastrar desplaza, la rueda acerca y el clic derecho (o `Q` y `E`) gira los 360°.
+  - **Enfocar:** un clic en la máquina, en su nombre, en la lista o en el minimapa acerca la cámara
+    y abre su ficha. Con una máquina enfocada, arrastrar gira alrededor de ella. `←` y `→` pasan de
+    un agente a otro, primero los que trabajan; `Esc` vuelve a la vista general.
+  - **Seguir la actividad:** la cámara va sola a la máquina que se enciende.
+  - La **pantalla gigante** muestra los datos de `/estado`. Un área sin agentes se dibuja con
+    edificios apagados.
+- **Modo claro u oscuro** (botón ☀/☾, se guarda en el navegador; `?tema=claro` lo fuerza).
+  three.js 0.170 llega desde jsDelivr.
+- **Mapa** (`?vista=mapa`): un mapa conceptual por columnas: quién encarga, cada zona y los
+  repos. Muestra el estado de cada agente y sus conexiones. Las conexiones fijas salen de los
+  agentes que nombra la definición de cada uno; las animadas son encargos en curso. Al pasar el
+  puntero sobre un agente se iluminan sus conexiones.
+
+Las áreas se definen en `areas.json`: nombre, carpeta de agentes y nombre de cada zona. Un área
+sin `agentes` se dibuja con edificios apagados. El servidor arma el catálogo (`GET /catalogo`)
+desde ese archivo y desde la cabecera de cada agente.
+
+Los encargos no se crean aquí: llegan desde el chat de EVI. Si la página llega por la puerta
+de EVI, el seguimiento muestra el último encargo del motor.
 
 Una tarea sin evento de fin durante 30 minutos (sesión cerrada, equipo apagado) pasa a
 `perdida` y sale de la planta.

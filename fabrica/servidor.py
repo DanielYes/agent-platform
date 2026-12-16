@@ -2,7 +2,8 @@
 """Servidor local de la fábrica de agentes.
 
 Recibe eventos de los hooks de Claude Code (POST /eventos), consulta GitHub con `gh`
-y sirve la página 3D (GET /) y el estado actual (GET /estado).
+y sirve la página (GET /), el estado actual (GET /estado) y el catálogo de áreas y
+agentes (GET /catalogo, armado desde areas.json y los .md de cada agente).
 
 Solo usa la librería estándar. Configuración por variables de entorno:
 
@@ -21,6 +22,7 @@ Solo usa la librería estándar. Configuración por variables de entorno:
 import hmac
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -217,6 +219,45 @@ def bucle_github():
         time.sleep(GITHUB_SEGUNDOS)
 
 
+# ---------------------------------------------------------------- catálogo
+
+AREAS = DIR / "areas.json"
+
+
+def _frontmatter(texto):
+    m = re.match(r"---\n(.*?)\n---\n", texto, re.S)
+    datos = {}
+    for linea in (m.group(1).splitlines() if m else []):
+        clave, _, valor = linea.partition(":")
+        datos[clave.strip()] = valor.strip()
+    return datos, texto[m.end():] if m else texto
+
+
+def catalogo():
+    """Áreas con sus zonas y agentes. Las conexiones de un agente son los otros agentes que nombra
+    su definición (a quién delega, escala o pide revisión)."""
+    areas = []
+    for area in json.loads(AREAS.read_text(encoding="utf-8"))["areas"]:
+        if not area.get("agentes"):  # sede sin agentes todavía: se dibuja vacía, junto a la recepción de EVI
+            areas.append({"id": area["id"], "nombre": area["nombre"], "plugin": "", "zonas": []})
+            continue
+        raiz = (DIR / area["agentes"]).resolve()
+        agentes = []
+        for carpeta, nombre_zona in area["zonas"].items():
+            for md in sorted((raiz / carpeta).glob("*.md")):
+                datos, cuerpo = _frontmatter(md.read_text(encoding="utf-8"))
+                agentes.append({"id": datos.get("name", md.stem), "zona": carpeta, "descripcion": datos.get("description", ""),
+                                "modelo": datos.get("model", ""), "herramientas": datos.get("tools", ""), "_cuerpo": cuerpo})
+        nombres = [a["id"] for a in agentes]
+        for a in agentes:
+            cuerpo = a.pop("_cuerpo")
+            a["conexiones"] = [n for n in nombres if n != a["id"] and re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", cuerpo)]
+        areas.append({"id": area["id"], "nombre": area["nombre"], "plugin": area.get("plugin", ""),
+                      "zonas": [{"id": c, "nombre": n, "agentes": [a for a in agentes if a["zona"] == c]}
+                                for c, n in area["zonas"].items()]})
+    return {"areas": areas}
+
+
 # ---------------------------------------------------------------- HTTP
 
 class Manejador(BaseHTTPRequestHandler):
@@ -237,6 +278,8 @@ class Manejador(BaseHTTPRequestHandler):
             self._responder(200, (DIR / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif ruta == "/estado":
             self._responder(200, estado_actual())
+        elif ruta == "/catalogo":
+            self._responder(200, catalogo())
         else:
             self._responder(404, {"error": "no existe"})
 

@@ -4,388 +4,1175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fábrica de agentes</title>
+<script>document.documentElement.dataset.tema = new URLSearchParams(location.search).get("tema") || localStorage.getItem("fabrica.tema") || "oscuro";</script>
 <style>
+  /* Paleta de EVI (la misma del chat y del cerebro) */
   :root {
-    --fondo: #0f1216; --panel: #171b21; --borde: #2a303a; --texto: #e6e9ee; --suave: #8b94a3;
-    --acento: #4f9cf9; --ok: #3fb950; --mal: #f85149; --aviso: #d29922;
+    --fondo: #0f1115; --panel: #161a21; --panel2: #1c212a; --borde: #2a313c; --texto: #e6e9ef; --suave: #8b95a5;
+    --verde: #2f9e44; --ok: #3fb950; --aviso: #d29922; --mal: #f85149; --naranja: #ff922b; --cian: #7df9ff; --azul: #74c0fc;
+    --tarjeta: rgba(22,26,33,.94); --et: rgba(22,26,33,.92); --et-zona: #0b0d11; --sombra: rgba(0,0,0,.35); --linea: #3a4352; --chip-on: #b2f2bb;
   }
+  :root[data-tema="claro"] {
+    --fondo: #eef2f7; --panel: #ffffff; --panel2: #eef2f7; --borde: #d5dbe3; --texto: #16231b; --suave: #56655c; --verde: #1f7a3a;
+    --ok: #1f7a3a; --aviso: #8a5a00; --mal: #d63b33; --cian: #0b7285; --azul: #1c7ed6;
+    --tarjeta: rgba(255,255,255,.93); --et: rgba(255,255,255,.95); --et-zona: #ffffff; --sombra: rgba(30,45,70,.14); --linea: #b5c0cd; --chip-on: #2b8a3e;
+  }
+  #tema { width: 36px; height: 34px; border-radius: 9px; border: 1px solid var(--borde); background: var(--panel2); font-size: 16px; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
-    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
-  #escena { position: fixed; inset: 0; }
-  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); background: var(--panel);
-    border-left: 1px solid var(--borde); overflow-y: auto; padding: 16px; }
-  #panel.oculto { transform: translateX(100%); }
-  #alternar { position: fixed; top: 12px; right: calc(min(380px, 100vw) + 12px); z-index: 2;
-    background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px;
-    padding: 6px 10px; cursor: pointer; }
-  #panel.oculto + #alternar { right: 12px; }
-  h1 { font-size: 17px; margin: 0 0 4px; }
-  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 20px 0 8px; }
-  .meta { color: var(--suave); font-size: 12px; }
-  .estado-conexion::before { content: "●"; margin-right: 6px; color: var(--ok); }
-  .estado-conexion.caida::before { color: var(--mal); }
-  .filtros { display: flex; gap: 8px; margin-top: 12px; }
-  select { flex: 1; min-width: 0; background: var(--fondo); color: var(--texto); border: 1px solid var(--borde);
-    border-radius: 6px; padding: 6px; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li.item { border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
-  li.item.clic { cursor: pointer; }
-  li.item.clic:hover { border-color: var(--acento); }
-  .fila { display: flex; justify-content: space-between; gap: 8px; }
-  .agente { font-weight: 600; }
-  .chip { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: var(--borde); color: var(--texto); margin-right: 4px; }
-  .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-  a { color: var(--acento); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  #seleccion:empty { display: none; }
-  #seleccion { border: 1px solid var(--acento); border-radius: 8px; padding: 10px; margin-top: 12px; }
-  .vacio { color: var(--suave); font-style: italic; }
-  .ok { color: var(--ok); } .mal { color: var(--mal); } .aviso { color: var(--aviso); }
-  @media (max-width: 700px) { #panel { width: 100vw; height: 55vh; top: auto; border-left: 0; border-top: 1px solid var(--borde); }
-    #panel.oculto { transform: translateY(100%); } #alternar, #panel.oculto + #alternar { right: 12px; } }
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--azul); text-decoration: none; } a:hover { text-decoration: underline; }
+
+  header { position: fixed; inset: 0 0 auto 0; height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 18px;
+    background: var(--panel); border-bottom: 1px solid var(--borde); z-index: 5; }
+  .marca { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .marca img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+  .marca b { font-size: 19px; letter-spacing: .02em; color: var(--verde); }
+  .marca span { color: var(--texto); font-weight: 600; padding-left: 12px; border-left: 1px solid var(--borde); }
+  #areas { display: flex; gap: 6px; }
+  .chip-area { border: 1px solid var(--borde); background: var(--panel2); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; }
+  .chip-area.on { border-color: var(--verde); background: rgba(47,158,68,.14); color: var(--chip-on); }
+  .chip-area[disabled] { opacity: .5; cursor: not-allowed; }
+  .chip-area small { color: var(--suave); }
+  .espacio { flex: 1; }
+  #vivo { font-size: 12.5px; padding: 5px 12px; border-radius: 999px; background: rgba(63,185,80,.12); color: var(--ok); white-space: nowrap; }
+  #vivo::before { content: "●"; margin-right: 6px; }
+  #vivo.caida { background: rgba(248,81,73,.12); color: var(--mal); }
+  .vistas { display: flex; border: 1px solid var(--borde); border-radius: 9px; overflow: hidden; }
+  .vistas button { background: transparent; border: 0; padding: 7px 14px; color: var(--suave); }
+  .vistas button.on { background: var(--panel2); color: var(--texto); box-shadow: inset 0 -2px 0 var(--verde); }
+
+  main { position: fixed; inset: 60px 0 0 0; }
+  #escena, #mapa { position: absolute; inset: 0; }
+  #mapa { display: none; width: 100%; height: 100%; }
+  body.vista-mapa #mapa { display: block; } body.vista-mapa #escena, body.vista-mapa #etiquetas { display: none; }
+  #etiquetas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .et { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11.5px/1.2 system-ui, sans-serif; padding: 4px 9px; border-radius: 999px;
+    background: var(--et); border: 1px solid var(--borde); color: var(--texto); box-shadow: 0 2px 10px var(--sombra); will-change: transform; }
+  .et:is(.zona, .area) { background: none; border: 0; box-shadow: none; padding: 0; color: var(--suave); font-weight: 500; font-size: 12px; }
+  .et.area { color: var(--texto); font-weight: 600; font-size: 15px; }
+  .et.agente::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--suave); margin-right: 6px; vertical-align: 1px; }
+  .et.agente.trabajando { border-color: var(--ok); } .et.agente.trabajando::before { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .et.agente.termino::before { background: var(--azul); } .et.agente.perdida::before { background: var(--mal); }
+  .et.agente { transition: opacity .2s; } .et.agente:not(.viva, .sel, .sobre) { opacity: 0 !important; visibility: hidden; } .et.agente.libre { color: var(--suave); } .et.agente.sobre, .et.agente.sel { border-color: var(--verde); color: var(--texto); }
+  #etiquetas.foco .et:not(.sel, .sobre) { opacity: .3; }
+  #foco { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; } #foco.on { opacity: 1; }
+  #nav { position: absolute; right: 392px; bottom: 16px; z-index: 2; padding: 8px; width: 226px; } #nav canvas { display: block; width: 208px; height: 132px; cursor: pointer; }
+  #nav div { display: flex; gap: 6px; margin-top: 6px; } #nav button { border: 1px solid var(--borde); background: var(--panel2); border-radius: 8px; padding: 5px 9px; font-size: 12.5px; } #nav button:hover { border-color: var(--verde); }
+  #seguir { flex: 1; } #seguir[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+  #detalle { max-height: calc(100% - 270px); overflow-y: auto; } .et.zona, .et.futura { z-index: 0; } .et.agente { z-index: 1; } .et.sel, .et.sobre { z-index: 2; } #etiquetas.estrecha .et.zona { display: none !important; } .chip-area { white-space: nowrap; }
+  button:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+  body.vista-mapa :is(#nav, #foco) { display: none; }
+  .tareas { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; } .tareas li { padding: 5px 0; border-top: 1px solid var(--borde); } .tareas small { display: block; color: var(--suave); }
+  .paso-agente { display: flex; gap: 6px; margin-top: 12px; } .paso-agente button { flex: 1; border: 1px solid var(--borde); background: var(--panel2); border-radius: 8px; padding: 5px; font-size: 12.5px; }
+  .et.recepcion { background: var(--verde); border-color: var(--verde); color: #fff; }
+
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; box-shadow: 0 6px 24px var(--sombra); backdrop-filter: blur(6px); }
+  #kpis { position: absolute; left: 18px; top: 16px; display: flex; gap: 12px; z-index: 2; }
+  .kpi { display: flex; gap: 12px; align-items: center; padding: 12px 16px; min-width: 180px; }
+  .kpi .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: var(--panel2); }
+  .kpi small { display: block; color: var(--suave); font-size: 12px; } .kpi b { display: block; font-size: 21px; line-height: 1.2; }
+  .kpi .sub { color: var(--suave); font-size: 11.5px; }
+
+  #lado { position: absolute; right: 16px; top: 16px; bottom: 16px; width: 360px; display: flex; flex-direction: column; gap: 12px; z-index: 2; }
+  .area-card { padding: 14px 16px; }
+  .pre { color: var(--verde); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .area-card h2 { margin: 2px 0 0; font-size: 18px; } .area-card .meta { color: var(--suave); font-size: 12.5px; }
+  .pill { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 7px; white-space: nowrap; background: var(--panel2); color: var(--suave); }
+  .pill.verde { background: rgba(63,185,80,.15); color: var(--ok); } .pill.azul { background: rgba(116,192,252,.14); color: var(--azul); }
+  .pill.rojo { background: rgba(248,81,73,.14); color: var(--mal); } .pill.ambar { background: rgba(210,153,34,.15); color: var(--aviso); }
+  .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .mini div { background: var(--panel2); border-radius: 10px; padding: 8px 10px; } .mini small { color: var(--suave); font-size: 11.5px; } .mini b { display: block; font-size: 17px; }
+  .lista { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tabs { display: flex; gap: 4px; padding: 10px 12px 0; border-bottom: 1px solid var(--borde); }
+  .tabs button { background: transparent; border: 0; padding: 7px 10px; color: var(--suave); border-radius: 8px 8px 0 0; }
+  .tabs button.on { color: var(--texto); background: var(--panel2); box-shadow: inset 0 -2px 0 var(--verde); }
+  #tabla { flex: 1; overflow-y: auto; padding: 6px 10px 10px; }
+  .fila { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--borde); cursor: default; }
+  .fila.clic { cursor: pointer; } .fila.clic:hover, .fila.sel { background: var(--panel2); border-radius: 8px; }
+  .fila .ico { width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center; font-size: 14px; }
+  .fila .txt { flex: 1; min-width: 0; } .fila b { display: block; font-size: 13.5px; font-weight: 600; }
+  .fila .txt small { display: block; color: var(--suave); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vacio { color: var(--suave); font-style: italic; padding: 12px 6px; font-size: 13px; }
+
+  #seguimiento { position: absolute; left: 18px; bottom: 16px; width: min(620px, calc(100% - 666px)); padding: 14px 18px; z-index: 2; }
+  #seguimiento h3 { margin: 0 0 2px; font-size: 14px; } #seguimiento .meta { color: var(--suave); font-size: 12px; min-height: 16px; }
+  .pasos { display: flex; align-items: flex-start; margin-top: 12px; }
+  .paso { flex: 1; text-align: center; position: relative; font-size: 12px; color: var(--suave); }
+  .paso::before { content: ""; position: absolute; top: 14px; left: -50%; right: 50%; height: 2px; background: var(--borde); }
+  .paso:first-child::before { display: none; }
+  .paso i { position: relative; display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 4px; border-radius: 50%;
+    background: var(--panel2); border: 1px solid var(--borde); font-style: normal; font-size: 14px; }
+  .paso.hecho { color: var(--texto); } .paso.hecho i { border-color: var(--verde); background: rgba(47,158,68,.18); }
+  .paso.hecho::before { background: var(--verde); }
+  .paso.actual i { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(63,185,80,.18); animation: latido 1.4s infinite; }
+  .paso.fallo i { border-color: var(--mal); background: rgba(248,81,73,.15); }
+  .paso small { display: block; font-size: 11px; color: var(--suave); }
+  @keyframes latido { 50% { box-shadow: 0 0 0 7px rgba(63,185,80,.05); } }
+
+  #detalle { position: absolute; right: 392px; top: 16px; width: 320px; padding: 14px 16px; z-index: 3; display: none; }
+  #detalle.on { display: block; }
+  #detalle h3 { margin: 0; font-size: 16px; } #detalle p { margin: 6px 0; font-size: 12.5px; color: var(--suave); }
+  #detalle .cerrar { position: absolute; right: 10px; top: 8px; background: transparent; border: 0; color: var(--suave); font-size: 18px; }
+  #detalle .con { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+
+  /* Mapa conceptual */
+  #mapa .col-titulo { fill: var(--suave); font: 700 11px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  #mapa .col-fondo { fill: rgba(28,33,42,.45); stroke: var(--borde); }
+  :root[data-tema="claro"] #mapa .col-fondo { fill: rgba(214,222,232,.5); }
+  :root[data-tema="claro"] #mapa .col-titulo { filter: brightness(.62) saturate(1.3); }
+  #mapa .nodo rect.caja { fill: var(--panel); stroke: var(--borde); stroke-width: 1.2; }
+  #mapa .nodo { cursor: pointer; transition: opacity .2s; }
+  #mapa .nodo text { fill: var(--texto); font: 600 12.5px system-ui, sans-serif; }
+  #mapa .nodo text.sub { fill: var(--suave); font: 400 11px system-ui, sans-serif; }
+  #mapa .nodo.trabajando rect.caja { stroke: var(--ok); stroke-width: 1.8; filter: drop-shadow(0 0 6px rgba(63,185,80,.45)); }
+  #mapa .nodo.perdida rect.caja { stroke: var(--mal); }
+  #mapa .nodo.sel rect.caja { stroke: var(--cian); stroke-width: 2; }
+  #mapa .arista { fill: none; stroke: var(--linea); stroke-width: 1.2; opacity: .35; transition: opacity .2s, stroke .2s; }
+  #mapa .arista.luz { opacity: .95; stroke: var(--cian); }
+  #mapa .arista.viva { stroke: var(--ok); stroke-width: 2.2; opacity: 1; stroke-dasharray: 7 6; animation: flujo .8s linear infinite; }
+  #mapa .arista.viva.evi { stroke: var(--verde); }
+  #mapa.foco .nodo:not(.luz) { opacity: .28; } #mapa.foco .arista:not(.luz):not(.viva) { opacity: .06; }
+  @keyframes flujo { to { stroke-dashoffset: -13; } }
+  #leyenda { position: absolute; left: 18px; top: 122px; display: none; gap: 14px; font-size: 12px; color: var(--suave); z-index: 2; padding: 8px 14px; }
+  body.vista-mapa #leyenda { display: flex; }
+  #leyenda span::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 2px solid; margin-right: 6px; vertical-align: 3px; }
+  #leyenda .l1::before { border-color: var(--linea); } #leyenda .l2::before { border-color: var(--ok); border-top-style: dashed; } #leyenda .l3::before { border-color: var(--cian); }
+
+
+  @media (max-width: 1250px) { #kpis .kpi:nth-child(n+3) { display: none; } }
+  @media (max-width: 1150px) { #seguimiento { display: none; } }
+  @media (max-width: 900px) { #nav { right: 16px; } #lado { display: none; } #seguimiento { width: calc(100% - 36px); } #kpis .kpi:nth-child(n+2) { display: none; } #detalle { right: 16px; left: 16px; width: auto; max-height: 46vh; overflow-y: auto; top: auto; bottom: 16px; z-index: 4; } #seguimiento { display: none; } header { overflow-x: auto; } }
 </style>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
 </head>
 <body>
-<div id="escena"></div>
-<aside id="panel">
-  <h1>Fábrica de agentes</h1>
-  <div class="meta"><span id="conexion" class="estado-conexion">conectando…</span></div>
-  <div class="filtros">
-    <select id="f-proyecto" aria-label="Proyecto"><option value="">Todos los proyectos</option></select>
-    <select id="f-maquina" aria-label="Máquina"><option value="">Todas las máquinas</option></select>
+<header>
+  <div class="marca"><img src="../evi/favicon.png" alt="" onerror="this.remove()"><b>EVI</b><span>Fábrica de agentes</span></div>
+  <nav id="areas" aria-label="Áreas"></nav>
+  <div class="espacio"></div>
+  <span id="vivo">Conectando…</span>
+  <div class="vistas" role="tablist">
+    <button class="on" data-vista="planta" title="Planta 3D">Planta</button>
+    <button data-vista="mapa" title="Mapa conceptual: estado y conexiones de cada agente">Mapa</button>
   </div>
-  <div id="seleccion"></div>
-  <h2>Trabajando ahora</h2><ul id="activas"></ul>
-  <h2>Terminadas (última hora)</h2><ul id="recientes"></ul>
-  <h2>GitHub</h2><div class="meta" id="gh-meta"></div><ul id="github"></ul>
-</aside>
-<button id="alternar" type="button">Panel</button>
+  <button id="tema" title="Cambiar a modo claro">☀</button>
+</header>
+
+<main>
+  <div id="escena"></div>
+  <div id="foco"></div>
+  <div id="etiquetas"></div>
+  <svg id="mapa" aria-label="Mapa conceptual de los agentes"></svg>
+
+  <section id="kpis">
+    <div class="kpi tarjeta"><span class="ico">🤖</span><div><small>Agentes trabajando</small><b id="kTrab">0/0</b><span class="sub" id="kTrabSub">—</span></div></div>
+    <div class="kpi tarjeta"><span class="ico">📦</span><div><small>Encargos de EVI</small><b id="kEnc">0</b><span class="sub" id="kEncSub">en la última hora</span></div></div>
+    <div class="kpi tarjeta"><span class="ico">🔀</span><div><small>PRs abiertos</small><b id="kPrs">—</b><span class="sub" id="kPrsSub">—</span></div></div>
+    <div class="kpi tarjeta"><span class="ico">⚙️</span><div><small>Workflows sanos</small><b id="kCi">—</b><span class="sub" id="kCiSub">—</span></div></div>
+  </section>
+  <div id="leyenda" class="tarjeta"><span class="l1">conexión definida</span><span class="l2">encargo en curso</span><span class="l3">conexiones del agente elegido</span></div>
+  <div id="nav" class="tarjeta">
+    <canvas id="minimapa" aria-label="Minimapa: toca una máquina para ir a ella" title="Toca una máquina para ir a ella"></canvas>
+    <div><button id="inicio" title="Volver a la vista general (Esc)">Ver todo</button><button id="girarIzq" title="Girar a la izquierda (Q)" aria-label="Girar a la izquierda">⟲</button><button id="girarDer" title="Girar a la derecha (E)" aria-label="Girar a la derecha">⟳</button></div>
+    <div><button id="seguir" aria-pressed="false" title="La cámara va sola a la máquina que se enciende">Seguir la actividad</button></div>
+  </div>
+
+  <aside id="lado">
+    <div class="tarjeta area-card">
+      <div class="pre" id="areaPre">ÁREA</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h2 id="areaNombre">—</h2><span class="pill verde" id="areaEstado">Operativa</span>
+      </div>
+      <div class="meta" id="areaMeta">—</div>
+      <div class="mini">
+        <div><small>Agentes trabajando</small><b id="mTrab">0</b></div>
+        <div><small>Terminados (1 h)</small><b id="mTerm">0</b></div>
+        <div><small>Repos con PRs</small><b id="mRepos">—</b></div>
+        <div><small>Perdidos</small><b id="mPerd">0</b></div>
+      </div>
+    </div>
+    <div class="tarjeta lista">
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="agentes">Agentes</button><button data-tab="repos">Repos</button><button data-tab="actividad">Actividad</button>
+      </div>
+      <div id="tabla"></div>
+    </div>
+  </aside>
+
+  <div id="detalle" class="tarjeta"><button class="cerrar" title="Cerrar">×</button><div id="detCuerpo"></div></div>
+
+  <section id="seguimiento" class="tarjeta">
+    <h3>📦 Seguimiento del encargo</h3>
+    <div class="meta" id="segMeta">Sin encargos de EVI todavía.</div>
+    <div class="pasos" id="pasos"></div>
+  </section>
+</main>
 
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-// ------------------------------------------------------------------ planta
-const FASES = [
-  { id: "00", nombre: "Orquestación",  color: 0x8957e5, agentes: ["tech-lead", "onboarding"] },
-  { id: "01", nombre: "Planificación", color: 0x4f9cf9, agentes: ["producto", "arquitecto"] },
-  { id: "02", nombre: "Construcción",  color: 0x3fb950, agentes: ["desarrollador-backend", "desarrollador-frontend", "infraestructura", "cicd", "github"] },
-  { id: "03", nombre: "Validación",    color: 0xd29922, agentes: ["qa", "revisor", "seguridad"] },
-  { id: "04", nombre: "Operación",     color: 0xdb6d28, agentes: ["observabilidad", "costos", "documentacion"] },
-  { id: "xx", nombre: "Apoyo",         color: 0x6e7681, agentes: ["apoyo"] },
-];
-const PASO_X = 9, PASO_Z = 6;
-
-const contenedor = document.getElementById("escena");
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-contenedor.appendChild(renderer.domElement);
-const escena = new THREE.Scene();
-escena.background = new THREE.Color(0x0f1216);
-escena.fog = new THREE.Fog(0x0f1216, 60, 120);
-const camara = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
-camara.position.set(27, 30, 40);
-const controles = new OrbitControls(camara, renderer.domElement);
-controles.target.set(27, 0, 9);
-controles.maxPolarAngle = Math.PI * 0.47;
-controles.enableDamping = true;
-
-escena.add(new THREE.HemisphereLight(0xcfd8e6, 0x20242b, 0.9));
-const sol = new THREE.DirectionalLight(0xffffff, 1.1);
-sol.position.set(20, 40, 25);
-escena.add(sol);
-
-const piso = new THREE.Mesh(new THREE.PlaneGeometry(140, 90), new THREE.MeshStandardMaterial({ color: 0x1a1f26 }));
-piso.rotation.x = -Math.PI / 2;
-piso.position.set(22, -0.01, 10);
-escena.add(piso);
-
-function etiqueta(texto, { tam = 28, color = "#e6e9ee", fondo = "rgba(15,18,22,.85)" } = {}) {
-  const lienzo = document.createElement("canvas");
-  const ctx = lienzo.getContext("2d");
-  ctx.font = `600 ${tam}px system-ui, sans-serif`;
-  const ancho = Math.ceil(ctx.measureText(texto).width) + 24;
-  lienzo.width = ancho; lienzo.height = tam + 16;
-  ctx.font = `600 ${tam}px system-ui, sans-serif`;
-  ctx.fillStyle = fondo; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-  ctx.fillStyle = color; ctx.textBaseline = "middle"; ctx.fillText(texto, 12, lienzo.height / 2);
-  const tex = new THREE.CanvasTexture(lienzo);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-  const escala = 0.02;
-  sprite.scale.set(lienzo.width * escala, lienzo.height * escala, 1);
-  sprite.renderOrder = 10;
-  return sprite;
-}
-
-const estaciones = {}; // agente -> {x, z, slots}
-FASES.forEach((fase, i) => {
-  const x = i * PASO_X;
-  const largo = fase.agentes.length * PASO_Z + 4.5;
-  const zona = new THREE.Mesh(new THREE.BoxGeometry(PASO_X - 1.5, 0.05, largo),
-    new THREE.MeshStandardMaterial({ color: fase.color, transparent: true, opacity: 0.18 }));
-  zona.position.set(x, 0, largo / 2 - 3.5);
-  escena.add(zona);
-  const titulo = etiqueta(fase.id === "xx" ? fase.nombre : `${fase.id} · ${fase.nombre}`, { tam: 34, color: "#ffffff", fondo: "rgba(0,0,0,0)" });
-  titulo.position.set(x, 0.6, -4.8);
-  escena.add(titulo);
-  fase.agentes.forEach((agente, j) => {
-    const z = j * PASO_Z + 1.5;
-    const mesa = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1, 1.6), new THREE.MeshStandardMaterial({ color: 0x3a414d }));
-    mesa.position.set(x, 0.5, z);
-    escena.add(mesa);
-    const tablero = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 1.6), new THREE.MeshStandardMaterial({ color: fase.color }));
-    tablero.position.set(x, 1.04, z);
-    escena.add(tablero);
-    const nombre = etiqueta(agente, { tam: 26 });
-    nombre.position.set(x, 1.5, z + 1.2);
-    escena.add(nombre);
-    estaciones[agente] = { x, z, color: fase.color };
-  });
-});
-
-// Cinta transportadora para los PRs.
-const CINTA_Z = 34, CINTA_X0 = -4, CINTA_X1 = 49;
-const cinta = new THREE.Mesh(new THREE.BoxGeometry(CINTA_X1 - CINTA_X0, 0.4, 2.2), new THREE.MeshStandardMaterial({ color: 0x2b313b }));
-cinta.position.set((CINTA_X0 + CINTA_X1) / 2, 0.2, CINTA_Z);
-escena.add(cinta);
-const tituloCinta = etiqueta("PRs abiertos", { tam: 30, fondo: "rgba(0,0,0,0)" });
-tituloCinta.position.set(CINTA_X0 + 3, 1.2, CINTA_Z + 2);
-escena.add(tituloCinta);
-
-// ------------------------------------------------------------------ utilidades
-function colorDe(texto) { // mismo texto, mismo color (máquina o repo)
-  let h = 0; for (const c of texto || "") h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return new THREE.Color().setHSL((h % 360) / 360, 0.6, 0.58);
-}
-const hex = (c) => "#" + c.getHexString();
-const nombreAgente = (a) => (a || "").startsWith("agent-platform:") ? a.slice(15) : (estaciones[a] ? a : "apoyo");
-function duracion(segundos) {
-  const m = Math.floor(segundos / 60), s = Math.floor(segundos % 60);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m ? `${m} min ${s} s` : `${s} s`;
-}
-const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-// ------------------------------------------------------------------ objetos vivos
-const trabajadores = new Map(); // id tarea -> grupo
-const cajas = new Map();        // repo#pr -> mesh
-const pilas = new Map();        // repo -> grupo de issues
-const clicables = [];
-
-function crearTrabajador(t) {
-  const grupo = new THREE.Group();
-  const color = colorDe(t.maquina);
-  const material = new THREE.MeshStandardMaterial({ color, transparent: true });
-  const cuerpo = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.9, 4, 10), material);
-  cuerpo.position.y = 0.85;
-  const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf0d2b4, transparent: true }));
-  cabeza.position.y = 1.75;
-  const rotulo = etiqueta(`${t.proyecto || "?"} · ${t.maquina || "?"}`, { tam: 22 });
-  rotulo.position.y = 2.6;
-  grupo.add(cuerpo, cabeza, rotulo);
-  grupo.userData = { tipo: "tarea", datos: t, fase: Math.random() * Math.PI * 2 };
-  cuerpo.userData.raiz = grupo; cabeza.userData.raiz = grupo;
-  clicables.push(cuerpo, cabeza);
-  escena.add(grupo);
-  return grupo;
-}
-
-function quitar(obj) {
-  obj.traverse((o) => { const i = clicables.indexOf(o); if (i >= 0) clicables.splice(i, 1); });
-  escena.remove(obj);
-}
-
-function sincronizarTrabajadores(activas) {
-  const vistas = new Set();
-  const porEstacion = {};
-  for (const t of activas) {
-    vistas.add(t.id);
-    const agente = nombreAgente(t.agente);
-    let g = trabajadores.get(t.id);
-    if (!g) { g = crearTrabajador(t); trabajadores.set(t.id, g); }
-    g.userData.datos = t;
-    const slot = (porEstacion[agente] = (porEstacion[agente] ?? -1) + 1);
-    const est = estaciones[agente];
-    // Varios trabajadores en la misma estación se reparten frente a la mesa.
-    g.userData.destino = new THREE.Vector3(est.x - 1.2 + (slot % 3) * 1.2, 0, est.z - 1.5 - Math.floor(slot / 3) * 1.2);
-    if (!g.userData.colocado) { g.position.copy(g.userData.destino); g.userData.colocado = true; }
-  }
-  for (const [id, g] of trabajadores) if (!vistas.has(id)) { quitar(g); trabajadores.delete(id); }
-}
-
-function sincronizarGithub(repos) {
-  const vistasPR = new Set(), vistasRepo = new Set();
-  let i = 0;
-  for (const r of repos) {
-    if (r.error) continue;
-    vistasRepo.add(r.repo);
-    for (const pr of r.prs || []) {
-      const clave = `${r.repo}#${pr.number}`;
-      vistasPR.add(clave);
-      let caja = cajas.get(clave);
-      if (!caja) {
-        caja = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 1.1),
-          new THREE.MeshStandardMaterial({ color: pr.isDraft ? 0x6e7681 : colorDe(r.repo) }));
-        caja.userData = { tipo: "pr", datos: { ...pr, repo: r.repo } };
-        clicables.push(caja); escena.add(caja); cajas.set(clave, caja);
-      }
-      caja.userData.datos = { ...pr, repo: r.repo };
-      caja.userData.offset = i++ * 2.2;
-    }
-    // Issues abiertos: una pila de cajones por repo junto a Planificación.
-    let pila = pilas.get(r.repo);
-    const n = Math.min((r.issues || []).length, 12);
-    if (!pila || pila.userData.n !== n) {
-      if (pila) quitar(pila);
-      pila = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: colorDe(r.repo) });
-      for (let k = 0; k < n; k++) {
-        const c = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.9), mat);
-        c.position.set((k % 2) * 1.0, 0.25 + Math.floor(k / 2) * 0.52, 0);
-        c.userData.raiz = pila; clicables.push(c); pila.add(c);
-      }
-      const rot = etiqueta(`${r.repo.split("/")[1]}: ${(r.issues || []).length} issues`, { tam: 20 });
-      rot.position.set(0.5, 0.6 + Math.ceil(n / 2) * 0.52 + 0.4, 0);
-      pila.add(rot);
-      pila.userData = { tipo: "issues", n };
-      escena.add(pila); pilas.set(r.repo, pila);
-    }
-    pila.userData.datos = r;
-    pila.position.set(PASO_X + 4.5, 0, 14 + (vistasRepo.size - 1) * 3);
-  }
-  for (const [k, c] of cajas) if (!vistasPR.has(k)) { quitar(c); cajas.delete(k); }
-  for (const [k, p] of pilas) if (!vistasRepo.has(k)) { quitar(p); pilas.delete(k); }
-}
-
-// ------------------------------------------------------------------ panel
 const $ = (id) => document.getElementById(id);
-let ultimo = null;
-const filtros = { proyecto: "", maquina: "" };
-$("f-proyecto").onchange = (e) => { filtros.proyecto = e.target.value; pintar(); };
-$("f-maquina").onchange = (e) => { filtros.maquina = e.target.value; pintar(); };
-$("alternar").onclick = () => $("panel").classList.toggle("oculto");
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const corto = (a) => String(a || "").replace(/^agent-platform:/, "");
+function hace(seg) {
+  const m = Math.floor(seg / 60);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m ? `${m} min` : `${Math.max(0, Math.floor(seg))} s`;
+}
+const hora = (ts) => new Date(ts * 1000).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
 
-function llenarSelect(sel, valores, actual, texto) {
-  const opciones = [`<option value="">${texto}</option>`, ...[...valores].sort().map((v) => `<option ${v === actual ? "selected" : ""} value="${esc(v)}">${esc(v)}</option>`)];
-  sel.innerHTML = opciones.join("");
+// Verde único en toda la fábrica: el color dice «trabaja», no a qué zona pertenece
+const colorZona = () => 0x2f9e44;
+const css = (n) => "#" + n.toString(16).padStart(6, "0");
+const ICONO = { "tech-lead": "🧭", onboarding: "🧳", producto: "📝", arquitecto: "📐", "desarrollador-backend": "🛠️", "desarrollador-frontend": "🎨",
+  infraestructura: "🏗️", cicd: "🔁", github: "🐙", qa: "🧪", revisor: "🔍", seguridad: "🛡️", costos: "💰", documentacion: "📚",
+  observabilidad: "📈", servidores: "🖥️" };
+
+let catalogo = null, area = null, estado = null, encargos = null, motor = null;
+const agentesArea = () => area ? area.zonas.flatMap((z) => z.agentes) : [];
+const agentesTodos = () => catalogo ? catalogo.areas.flatMap((a) => a.zonas.flatMap((z) => z.agentes)) : [];
+
+// ================================================================== planta 3D
+/* Maqueta blanca con el verde de EVI como único color. Cada agente es una máquina: apagada queda blanca y quieta;
+   cuando trabaja se llena de verde y se mueve. Lo que no se mueve se funde por material (hornear) para dibujar poco. */
+const contenedor = $("escena"), capaEt = $("etiquetas"), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const { lerp, smoothstep: sube } = THREE.MathUtils;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+renderer.toneMapping = THREE.NoToneMapping;
+contenedor.appendChild(renderer.domElement);
+const escena = new THREE.Scene(), planta = new THREE.Group(); escena.add(planta);
+const DIST = 160, camara = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 420);
+const AZ0 = Math.PI / 4, POL0 = 1.03;   // vista isométrica de partida
+camara.position.setFromSphericalCoords(DIST, POL0, AZ0);
+
+// Arrastrar mueve; clic derecho (o Shift) gira los 360°. Con una máquina enfocada, arrastrar gira alrededor de ella.
+const controles = new OrbitControls(camara, renderer.domElement);
+Object.assign(controles, { enableDamping: !quieto, dampingFactor: 0.09, screenSpacePanning: false, minPolarAngle: 0.15, maxPolarAngle: 1.4, rotateSpeed: 0.8 });
+controles.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+
+const cielo = new THREE.HemisphereLight(), sol = new THREE.DirectionalLight(), relleno = new THREE.DirectionalLight(0xdfe9f7);
+sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 4; sol.shadow.normalBias = 0.08; sol.shadow.bias = -0.0005;
+escena.add(cielo, sol, sol.target, relleno);   // el relleno acompaña a la cámara: ningún lado queda oscuro al girar
+
+const VERDE = 0x1c9a49, VERDE_OSC = 0x12713a, ROJO = 0xe5484d;
+const M = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra });
+const blanco = M(0xffffff), gris = M(0xe3e8ef), losa = M(0xf7f9fb), verde = M(VERDE, { roughness: 0.5 }), ventana = M(VERDE, { roughness: 0.35, emissive: 0x2fd06a });
+const borde = M(VERDE, { roughness: 0.5, emissive: 0x2fd06a });
+// Jerarquía por tono, sin colores: terreno → plataforma del área → losa de la subárea → base del agente con borde verde
+const plataforma = M(0xdfe6ee);
+const vidrio = M(0xffffff, { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), burbuja = new THREE.MeshBasicMaterial({ color: 0xd9ffe6 });
+const geos = {};
+function pon(padre, geo, material, x, y, z, sombra = true) {
+  const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.castShadow = sombra; m.receiveShadow = true; padre.add(m); return m;
+}
+// En caja y cilindro, «y» es la base de la pieza
+function caja(padre, w, h, d, material, x, y, z, r = 0.07) {
+  const menor = Math.min(w, h, d), radio = Math.min(r, menor / 2.1), k = [w, h, d, radio].join();
+  return pon(padre, (geos[k] ??= new RoundedBoxGeometry(w, h, d, menor > 1.2 ? 2 : 1, radio)), material, x, y + h / 2, z);
+}
+function cilindro(padre, r1, r2, h, material, x, y, z, seg = 28) {
+  const k = "c" + [r1, r2, h, seg].join();
+  return pon(padre, (geos[k] ??= new THREE.CylinderGeometry(r1, r2, h, seg)), material, x, y + h / 2, z);
+}
+const esfera = (padre, r, material, x, y, z) => pon(padre, (geos["e" + r] ??= new THREE.SphereGeometry(r, 22, 14)), material, x, y, z);
+const aro = (padre, r, grosor, material, x, y, z) => pon(padre, (geos["t" + [r, grosor]] ??= new THREE.TorusGeometry(r, grosor, 10, 48)), material, x, y, z);
+function grupo(padre, x, z, movil = false) { const g = new THREE.Group(); g.position.set(x, 0, z); g.userData.movil = movil; padre.add(g); return g; }
+
+function hornear(raiz) {
+  raiz.updateMatrixWorld(true);
+  const lotes = new Map();
+  (function recorrer(o) {
+    for (const h of [...o.children]) {
+      if (h.userData.movil) continue;
+      if (h.isMesh && !h.isInstancedMesh) {
+        const k = h.material.uuid + h.castShadow, l = lotes.get(k) || { m: h.material, s: h.castShadow, g: [] };
+        const g = h.geometry.index ? h.geometry.toNonIndexed() : h.geometry.clone();
+        for (const a of Object.keys(g.attributes)) if (a !== "position" && a !== "normal") g.deleteAttribute(a);
+        l.g.push(g.applyMatrix4(h.matrixWorld)); lotes.set(k, l); o.remove(h);
+      } else recorrer(h);
+    }
+  })(raiz);
+  for (const l of lotes.values()) { const m = pon(raiz, mergeGeometries(l.g), l.m, 0, 0, 0, l.s); m.frustumCulled = false; m.matrixAutoUpdate = false; l.g.forEach((g) => g.dispose()); }
 }
 
-function itemTarea(t, ahora) {
-  const dur = t.estado === "activa" ? duracion(ahora - t.inicio) : duracion((t.fin || ahora) - t.inicio);
-  const clase = t.estado === "perdida" ? "mal" : t.estado === "terminada" ? "ok" : "";
-  return `<li class="item clic" data-id="${esc(t.id)}">
-    <div class="fila"><span class="agente"><span class="punto" style="background:${hex(colorDe(t.maquina))}"></span>${esc(nombreAgente(t.agente) === "apoyo" ? t.agente : nombreAgente(t.agente))}</span><span class="meta ${clase}">${t.estado === "activa" ? "" : esc(t.estado) + " · "}${dur}</span></div>
-    <div>${esc(t.tarea) || '<span class="vacio">sin descripción</span>'}</div>
-    <div class="meta">${esc(t.proyecto)} · ${esc(t.maquina)}${t.usuario ? " · " + esc(t.usuario) : ""}</div></li>`;
+// Etiquetas HTML ancladas a puntos 3D (se leen nítidas a cualquier zoom)
+const etiquetas = [], _v = new THREE.Vector3();
+function etiqueta(texto, pos, clase = "") {
+  const el = document.createElement(clase === "agente" ? "button" : "div");
+  el.className = "et " + clase; el.textContent = texto; capaEt.appendChild(el);
+  const e = { el, pos: pos.clone(), clase }; etiquetas.push(e); return e;
+}
+// Nombre de un área o subárea: texto sin caja, siempre en el borde que queda más cerca de quien mira
+function rotulo(texto, cx, cz, w, d, margen, clase) { const e = etiqueta(texto, new THREE.Vector3(cx, 0.1, cz), clase); e.caja = { cx, cz, w: w / 2 + margen, d: d / 2 + margen }; }
+function moverRotulos(az) {
+  const c = Math.cos(az), s = Math.sin(az), enZ = Math.abs(c) >= Math.abs(s) * 0.6;
+  for (const e of etiquetas) if (e.caja) { const k = e.caja; enZ ? e.pos.set(k.cx, 0.1, k.cz + Math.sign(c) * k.d) : e.pos.set(k.cx + Math.sign(s) * k.w, 0.1, k.cz); }
+}
+function moverEtiquetas() {
+  const w = capaEt.clientWidth, h = capaEt.clientHeight;
+  for (const e of etiquetas) {
+    _v.copy(e.pos).project(camara);
+    const fuera = Math.abs(_v.x) > 1.1 || Math.abs(_v.y) > 1.1;
+    if (fuera !== e.fuera) { e.fuera = fuera; e.el.style.display = fuera ? "none" : ""; }
+    if (!fuera) e.el.style.transform = `translate(-50%,-50%) translate(${((_v.x * 0.5 + 0.5) * w).toFixed(1)}px,${((-_v.y * 0.5 + 0.5) * h).toFixed(1)}px)`;
+  }
 }
 
-function iconoRun(r) {
-  if (r.status !== "completed") return '<span class="aviso">●</span>';
-  return r.conclusion === "success" ? '<span class="ok">✔</span>' : r.conclusion === "skipped" ? '<span class="meta">–</span>' : '<span class="mal">✖</span>';
+// ---------- piezas de la maqueta
+function ventanas(p, n, x, y, z, eje = "x", material = ventana, w = 0.6, h = 0.42) {
+  for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2) * 0.95; eje === "x" ? caja(p, w, h, 0.08, material, x + k, y, z, 0.02) : caja(p, 0.08, h, w, material, x, y, z + k, 0.02); }
+}
+function contorno(p, w, d, y, material) {   // ventanas por los cuatro lados: la maqueta se ve desde cualquier ángulo
+  const nx = Math.floor((w - 0.4) / 0.95), nz = Math.floor((d - 0.4) / 0.95);
+  for (const s of [-1, 1]) { ventanas(p, nx, 0, y, s * d / 2, "x", material); ventanas(p, nz, s * w / 2, y, 0, "z", material); }
+}
+function nave(p, x, z, w, h, d, material = ventana) {
+  const g = grupo(p, x, z), c = d * 0.28; caja(g, w, h, d, blanco, 0, 0, 0);
+  const techo = new THREE.Shape([[-d / 2 - 0.2, 0], [0, c], [d / 2 + 0.2, 0], [d / 2 + 0.2, -0.14], [0, c - 0.14], [-d / 2 - 0.2, -0.14]].map(([a, b]) => new THREE.Vector2(a, b)));
+  const fronton = new THREE.Shape([[-d / 2, 0], [0, c - 0.05], [d / 2, 0]].map(([a, b]) => new THREE.Vector2(a, b)));
+  for (const [f, l, y] of [[techo, w + 0.4, h + 0.12], [fronton, w - 0.02, h]]) pon(g, new THREE.ExtrudeGeometry(f, { depth: l, bevelEnabled: false }), blanco, l / 2, y, 0).rotation.y = -Math.PI / 2;
+  contorno(g, w, d * 0.5, h * 0.5, material); for (const s of [-1, 1]) ventanas(g, Math.floor(w / 1.2), 0, h * 0.5, s * d / 2, "x", material);
+}
+function edificio(p, x, z, w, h, d, material = ventana, remate = verde) {
+  const g = grupo(p, x, z); caja(g, w, h, d, blanco, 0, 0, 0); caja(g, w - 0.5, 0.18, d - 0.5, gris, 0, h - 0.05, 0);
+  for (let y = 0.7; y < h - 0.6; y += 1.15) contorno(g, w, d, y, material);
+  caja(g, 0.9, 0.6, 0.9, blanco, -w * 0.2, h, -d * 0.15); caja(g, 0.9, 0.12, 0.9, remate, -w * 0.2, h + 0.6, -d * 0.15, 0.03);
+}
+function silo(p, x, z, r, h, base = 0.25, material = verde) {
+  cilindro(p, r, r, h, blanco, x, base, z); pon(p, (geos["s" + r] ??= new THREE.SphereGeometry(r, 26, 12, 0, 7, 0, Math.PI / 2)), blanco, x, base + h, z).scale.y = 0.6;
+  cilindro(p, r * 1.02, r * 1.02, 0.16, material, x, base + h * 0.72, z);
+}
+function chimenea(p, x, y, z, h, material, r = 0.36) { cilindro(p, r * 0.75, r, h, blanco, x, y, z, 20); cilindro(p, r * 0.86, r * 0.86, 0.25, material, x, y + h * 0.78, z, 20); }
+let hojas = [];
+function arbol(x, z, s = 1) {
+  cilindro(planta, 0.05 * s, 0.08 * s, 0.9 * s, blanco, x, 0, z, 8);
+  for (let i = 0; i < 38; i++) {
+    const a = i * 2.39996, y = 1 - 2 * (i + 0.5) / 38, r = Math.sqrt(1 - y * y), k = 0.62 * s * (0.82 + 0.3 * ((i * 7) % 5) / 5);
+    hojas.push([x + Math.cos(a) * r * k, 1.35 * s + y * k * 0.95, z + Math.sin(a) * r * k, 0.21 * s * (0.8 + ((i * 3) % 4) / 8), i % 4]);
+  }
+}
+function plantarHojas() {
+  const g = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), M(0xffffff, { roughness: 0.85 }), hojas.length), m = new THREE.Matrix4(), c = new THREE.Color();
+  hojas.forEach(([x, y, z, s, k], i) => { g.setMatrixAt(i, m.makeScale(s, s, s).setPosition(x, y, z)); g.setColorAt(i, c.set([VERDE, 0x23ab55, VERDE_OSC, 0x1a8c43][k])); });
+  g.castShadow = g.receiveShadow = true; g.frustumCulled = false; planta.add(g);
 }
 
-function pintar() {
-  if (!ultimo) return;
-  const { ahora, activas, recientes, github } = ultimo;
-  const todas = [...activas, ...recientes];
-  llenarSelect($("f-proyecto"), new Set([...todas.map((t) => t.proyecto), ...github.repos.map((r) => r.repo)].filter(Boolean)), filtros.proyecto, "Todos los proyectos");
-  llenarSelect($("f-maquina"), new Set(todas.map((t) => t.maquina).filter(Boolean)), filtros.maquina, "Todas las máquinas");
-  const pasa = (t) => (!filtros.proyecto || t.proyecto === filtros.proyecto) && (!filtros.maquina || t.maquina === filtros.maquina);
-  const act = activas.filter(pasa), rec = recientes.filter(pasa);
-  const repos = github.repos.filter((r) => !filtros.proyecto || r.repo === filtros.proyecto);
+// ---------- una máquina por rol. «a» trae el grupo (a.g), su color propio (a.c) y lo que se mueve va en a.movil()
+function banda(a, z = 1) {
+  caja(a.g, 6.6, 0.75, 1.5, gris, 0, 0.3, z); caja(a.g, 6.7, 0.14, 1.2, blanco, 0, 1.02, z, 0.04);
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) caja(a.g, 0.1, 0.3, 0.06, a.c, -2.9 + i * 0.72, 0.5, z + s * 0.78, 0.02);
+}
+function taller(a, h = 1.9, x = 0, w = 6) {
+  caja(a.g, w, h, 1.5, blanco, x, 0.3, -1.9); for (const s of [-1, 1]) ventanas(a.g, Math.floor((w - 0.6) / 0.95), x, h * 0.5 + 0.2, -1.9 + s * 0.76, "x", a.c);
+}
+function humo(a, x, y, z) {
+  for (let i = 0; i < 6; i++) { const m = esfera(a.vapores, 1, M(0xffffff, { transparent: true, opacity: 0, depthWrite: false }), x, y, z); m.castShadow = m.receiveShadow = false; m.userData.o = [x, y, z, i / 6]; }
+}
+function engrane(p, r, material) {
+  cilindro(p, r, r, 0.4, material, 0, -0.2, 0, 32); cilindro(p, r * 0.45, r * 0.45, 0.56, blanco, 0, -0.28, 0, 24);
+  const n = Math.round(r * 9); for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; caja(p, r * 0.26, 0.4, r * 0.24, material, Math.cos(t) * r * 1.06, -0.2, Math.sin(t) * r * 1.06, 0.03).rotation.y = -t; }
+}
+const MAQUINAS = {
+  // Torre de control con satélites en órbita
+  "tech-lead"(a) {
+    cilindro(a.g, 1.7, 2, 0.5, gris, 0, 0.3, 0, 40); cilindro(a.g, 0.65, 0.95, 3.4, blanco, 0, 0.8, 0); for (const y of [1.6, 2.5]) cilindro(a.g, 0.9, 0.95, 0.14, a.c, 0, y, 0);
+    cilindro(a.g, 1.7, 1.1, 0.6, blanco, 0, 4.1, 0, 36); cilindro(a.g, 1.62, 1.62, 0.5, a.c, 0, 4.7, 0, 36); cilindro(a.g, 1.1, 1.8, 0.4, blanco, 0, 5.2, 0, 36); cilindro(a.g, 0.04, 0.06, 1.3, blanco, 0, 5.6, 0, 8); esfera(a.g, 0.16, a.c, 0, 6.95, 0);
+    const o = a.movil(); for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2; caja(o, 0.7, 0.45, 0.7, i % 2 ? blanco : a.c, Math.cos(t) * 2.5, 1.2 + i * 0.35, Math.sin(t) * 2.5, 0.1); }
+    a.anima = () => { o.rotation.y = a.giro * 0.7; };
+  },
+  // Portal de entrada que escanea lo que llega
+  onboarding(a) {
+    taller(a, 1.6, 0, 4); caja(a.g, 6.4, 0.12, 2, gris, 0, 0.3, 0.9); caja(a.g, 1.1, 0.4, 2.4, gris, 0, 0.3, 0.9);
+    aro(a.g, 1.6, 0.24, blanco, 0, 2.1, 0.9).rotation.y = Math.PI / 2; for (const s of [-1, 1]) aro(a.g, 1.6, 0.1, a.c, s * 0.22, 2.1, 0.9).rotation.y = Math.PI / 2;
+    const luz = a.movil(); caja(luz, 0.08, 0.1, 2.6, a.c, 0, 0, 0.9, 0.03); const cajas = [0, 1, 2].map(() => { const g = a.movil(); caja(g, 0.8, 0.6, 0.8, blanco, 0, 0, 0); caja(g, 0.84, 0.12, 0.84, a.c, 0, 0.24, 0, 0.03); return g; });
+    a.anima = (t) => { luz.position.y = 2.1 + Math.sin(a.giro * 1.6) * 1.05; cajas.forEach((c, i) => { const f = (a.giro * 0.12 + i / 3) % 1; c.position.set(-2.9 + f * 5.8, 0.72, 0.9); c.scale.setScalar(Math.max(0.001, Math.min(1, f * 12, (1 - f) * 12))); }); };
+  },
+  // Tablero donde las tarjetas avanzan de columna
+  producto(a) {
+    for (const x of [-2.4, 2.4]) caja(a.g, 0.3, 4.2, 0.5, gris, x, 0.3, -0.3); caja(a.g, 6, 3.5, 0.26, blanco, 0, 1.3, -0.3);
+    for (const x of [-1.95, 0, 1.95]) caja(a.g, 1.7, 0.16, 0.36, a.c, x, 4.35, -0.3, 0.04); for (const x of [-0.97, 0.97]) caja(a.g, 0.04, 2.8, 0.3, gris, x, 1.5, -0.3, 0.01);
+    caja(a.g, 3.4, 0.7, 1.2, blanco, 0, 0.3, 1.8); caja(a.g, 3, 0.06, 0.9, a.c, 0, 1, 1.8, 0.02);
+    const f = Array.from({ length: 5 }, () => { const g = a.movil(); caja(g, 1.35, 0.46, 0.44, a.c, 0, 0, 0, 0.05); return g; });
+    a.anima = () => f.forEach((g, i) => { const u = (a.giro * 0.13 + i * 0.6) % 3, k = Math.floor(u); g.position.set(-1.95 + 1.95 * Math.min(2, k + sube(u - k, 0.72, 1) * (k < 2 ? 1 : 0)), 3.65 - i * 0.54, -0.3); });
+  },
+  // Trazador sobre una mesa de planos
+  arquitecto(a) {
+    for (const x of [-2.5, 2.5]) for (const z of [-1.7, 1.7]) caja(a.g, 0.3, 1.2, 0.3, gris, x, 0.3, z); caja(a.g, 6, 0.3, 4.4, blanco, 0, 1.5, 0); caja(a.g, 5.4, 0.04, 3.8, gris, 0, 1.8, 0, 0.01);
+    for (const [w, d, x, z] of [[3.6, 0.09, -0.4, -1.3], [3.6, 0.09, -0.4, 1.1], [0.09, 2.4, -2.2, -0.1], [0.09, 2.4, 1.4, -0.1], [1.7, 0.09, -1.35, 0], [0.09, 1.2, -0.5, 0.55], [0.9, 0.09, 2.1, 1.1]]) caja(a.g, w, 0.07, d, a.c, x, 1.83, z, 0.01);
+    for (const z of [-2.1, 2.1]) caja(a.g, 6, 0.16, 0.16, gris, 0, 1.85, z, 0.03);
+    const p = a.movil(), c = a.movil(); for (const z of [-2.1, 2.1]) caja(p, 0.4, 1, 0.34, blanco, 0, 1.9, z); caja(p, 0.45, 0.34, 4.6, blanco, 0, 2.8, 0); caja(c, 0.7, 0.8, 0.6, a.c, 0, 2.55, 0, 0.08); cilindro(c, 0.14, 0.03, 0.65, blanco, 0, 1.92, 0, 12);
+    a.anima = () => { p.position.x = Math.sin(a.giro * 0.55) * 2.2; c.position.set(p.position.x, 0, Math.sin(a.giro * 1.25) * 1.4); };
+  },
+  // Banda que pasa cajas por la prensa y las saca listas
+  cicd(a) {
+    banda(a); for (const z of [-0.05, 2.05]) caja(a.g, 1.5, 2.9, 0.35, blanco, 0, 0.3, z); caja(a.g, 1.7, 0.75, 2.6, blanco, 0, 3, 1, 0.14); caja(a.g, 1.75, 0.16, 2.65, a.c, 0, 3.3, 1, 0.04);
+    taller(a, 2.1); chimenea(a.g, -2.2, 2.4, -1.9, 2.4, a.c); humo(a, -2.2, 4.9, -1.9);
+    const pr = a.movil(); cilindro(pr, 0.17, 0.17, 1.2, blanco, 0, 0.3, 1, 16); caja(pr, 1.1, 0.28, 1.1, a.c, 0, 0, 1);
+    const cs = [0, 1, 2, 3].map(() => { const g = a.movil(); return { g, b: caja(g, 0.85, 0.7, 0.85, blanco, 0, 0, 0), v: caja(g, 0.85, 0.7, 0.85, a.c, 0, 0, 0) }; });
+    a.anima = () => { const u = a.giro * 0.16; cs.forEach((c, i) => { const f = (i / 4 + u) % 1, x = -3 + f * 6; c.g.position.set(x, 1.16, 1); c.g.scale.setScalar(Math.max(0.001, Math.min(1, f * 14, (1 - f) * 14))); c.b.visible = x < 0 || a.n < 0.02; c.v.visible = !c.b.visible; }); const f = (u * 4) % 1; pr.position.y = lerp(1.88, 2.65, sube(Math.min(f, 1 - f) * 2, 0, 0.5)); };
+  },
+  // Motor: engranajes y pistones
+  "desarrollador-backend"(a) {
+    caja(a.g, 6, 1, 2, gris, 0, 0.3, -1.4); caja(a.g, 6, 0.9, 1.8, blanco, 0, 1.3, -1.4); for (const s of [-1, 1]) caja(a.g, 5.4, 0.16, 0.1, a.c, 0, 1.6, -1.4 + s * 0.9, 0.03);
+    const pis = [-2, 0, 2].map((x) => { cilindro(a.g, 0.62, 0.62, 0.5, blanco, x, 2.2, -1.4); const g = a.movil(); cilindro(g, 0.2, 0.2, 1.3, blanco, x, 1.9, -1.4, 16); cilindro(g, 0.48, 0.48, 0.5, a.c, x, 3.1, -1.4); return g; });
+    caja(a.g, 5.6, 0.5, 1.4, gris, 0, 0.3, 1.3);
+    const en = [[-1.25, 1.3, 1.95, 1], [0.95, 0.85, 1.6, -1.53], [2.35, 0.5, 2.3, 2.6]].map(([x, r, y, v]) => { for (const s of [-0.5, 0.5]) caja(a.g, 0.3, y, 0.14, blanco, x, 0.4, 1.3 + s, 0.04); const g = a.movil(); g.position.set(x, y, 1.3); g.rotation.x = Math.PI / 2; const e = new THREE.Group(); g.add(e); engrane(e, r, a.c); return [e, v]; });
+    a.anima = () => { en.forEach(([e, v]) => (e.rotation.y = a.giro * v)); pis.forEach((p, i) => (p.position.y = a.n * (0.45 + 0.45 * Math.sin(a.giro * 3 + i * 2.1)))); };
+  },
+  // Ventana gigante cuyos bloques se van armando
+  "desarrollador-frontend"(a) {
+    caja(a.g, 4.6, 0.5, 1.8, gris, 0, 0.3, 0); caja(a.g, 6.2, 4.2, 0.4, blanco, 0, 0.9, 0, 0.16); caja(a.g, 5.8, 0.34, 0.5, a.c, 0, 4.5, 0, 0.06);
+    for (const s of [-1, 1]) caja(a.g, 5.6, 3.3, 0.04, gris, 0, 1.1, s * 0.2, 0.01);
+    const bl = [[-2, 1.2, 1.3, 2.9], [0.75, 3.1, 3.7, 1], [-0.15, 1.2, 1.9, 1.6], [1.75, 1.2, 1.7, 0.7], [1.75, 2.1, 1.7, 0.7]].map(([x, y, w, h]) => { const g = a.movil(); g.position.set(x - w / 2, y, 0); caja(g, w, h, 0.62, a.c, w / 2, 0, 0, 0.05); return g; });
+    a.anima = () => bl.forEach((g, i) => { const f = (a.giro * 0.14) % 1; g.scale.x = a.n < 0.02 ? 1 : Math.max(0.02, sube(f, i * 0.14, i * 0.14 + 0.16) * (1 - sube(f, 0.93, 1))); });
+  },
+  // Árbol de ramas por donde suben los cambios
+  github(a) {
+    cilindro(a.g, 2.1, 2.3, 0.4, gris, 0, 0.3, 0, 40);
+    const r = [[[0, 0.6, 0], [0, 5.2, 0]], [[0, 1.6, 0], [1.9, 2.6, 0], [1.9, 4.5, 0]], [[0, 2.2, 0], [-1.8, 3.1, 0.5], [-1.8, 4.9, 0.5]], [[0, 1.2, 0], [0.2, 2, 1.9], [0.2, 3.6, 1.9]]].map((p) => new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q)), false, "catmullrom", 0.35));
+    r.forEach((c) => { pon(a.g, new THREE.TubeGeometry(c, 24, 0.14, 10), blanco, 0, 0, 0); for (const f of [0.02, 0.55, 1]) { const q = c.getPoint(f); esfera(a.g, 0.38, a.c, q.x, q.y, q.z); } });
+    const pul = r.flatMap((c, i) => [0, 0.5].map((f) => { const g = a.movil(); esfera(g, 0.24, a.c, 0, 0, 0); return [g, c, f + i * 0.13]; }));
+    a.anima = () => pul.forEach(([g, c, f]) => { g.visible = a.n > 0.1; c.getPoint((f + a.giro * 0.2) % 1, g.position); });
+  },
+  // Grúa que levanta los bloques de la obra
+  infraestructura(a) {
+    caja(a.g, 1.3, 0.5, 1.3, gris, -2, 0.3, -1.4); for (let y = 0.8; y < 5.6; y += 0.8) { for (const [x, z] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) caja(a.g, 0.1, 0.8, 0.1, blanco, -2 + x, y, -1.4 + z, 0.02); caja(a.g, 0.74, 0.08, 0.74, blanco, -2, y, -1.4, 0.02); }
+    for (const [x, z, n] of [[1, 0.9, 3], [2.3, 0.9, 2], [1, -0.4, 2], [2.3, -0.4, 1]]) for (let i = 0; i < n; i++) caja(a.g, 1.15, 0.8, 1.15, i === n - 1 ? a.c : blanco, x, 0.3 + i * 0.84, z);
+    const pl = a.movil(); pl.position.set(-2, 5.7, -1.4); caja(pl, 0.9, 0.6, 0.9, a.c, 0, 0, 0); caja(pl, 5.2, 0.24, 0.34, blanco, 2, 0.6, 0); caja(pl, 1.8, 0.24, 0.34, blanco, -1.2, 0.6, 0); caja(pl, 0.7, 0.7, 0.7, gris, -1.7, 0.05, 0);
+    const ga = new THREE.Group(); ga.position.set(3.6, 0.6, 0); pl.add(ga); const ca = caja(ga, 0.05, 1, 0.05, gris, 0, -1, 0, 0.01), bl = caja(ga, 0.95, 0.65, 0.95, a.c, 0, 0, 0);
+    a.anima = () => { pl.rotation.y = -0.35 + Math.sin(a.giro * 0.45) * 0.75; const l = 1.1 + (0.5 + 0.5 * Math.sin(a.giro * 0.9)) * 1.1 * a.n; ca.scale.y = l; ca.position.y = -l / 2; bl.position.y = -l - 0.3; };
+  },
+  // Tanques de prueba que se llenan y burbujean
+  qa(a) {
+    const col = [], bur = [];
+    [-2.1, 0, 2.1].forEach((x, i) => {
+      cilindro(a.g, 0.95, 1.02, 0.35, gris, x, 0.3, 0.7); const l = a.movil(); l.position.set(x, 0.65, 0.7); cilindro(l, 0.74, 0.74, 1, a.c, 0, 0, 0); col.push(l);
+      cilindro(a.g, 0.85, 0.85, 3, vidrio, x, 0.65, 0.7).castShadow = false; cilindro(a.g, 0.95, 0.95, 0.22, blanco, x, 3.65, 0.7); cilindro(a.g, 0.22, 0.22, 0.55, blanco, x, 3.85, 0.7, 14);
+      for (let k = 0; k < 7; k++) { const g = a.movil(); esfera(g, 0.09 + 0.03 * (k % 3), burbuja, 0, 0, 0).castShadow = false; bur.push([g, x + Math.cos(k * 0.9) * 0.77, 0.7 + Math.sin(k * 0.9) * 0.77, (k * 0.37 + i * 0.13) % 1]); }
+    });
+    cilindro(a.g, 0.11, 0.11, 4.5, blanco, 0, 2.1, 0.7, 12).rotation.z = Math.PI / 2; a.g.children.at(-1).position.y = 4.35;
+    taller(a); chimenea(a.g, 2.3, 2.2, -1.9, 3, a.c); humo(a, 2.3, 5.4, -1.9);
+    a.anima = (t) => { col.forEach((c, i) => (c.scale.y = lerp(0.16, 2.75 + 0.12 * Math.sin(t * 2 + i * 2) * a.n, sube(a.n * 1.5 - i * 0.25, 0, 1)))); bur.forEach(([g, x, z, f0]) => { const f = (f0 + t * 0.33) % 1; g.visible = a.n > 0.35; g.position.set(x, 0.75 + f * col[0].scale.y * 0.9, z); g.scale.setScalar(Math.max(0.01, Math.sin(f * Math.PI))); }); };
+  },
+  // Escáner que recorre un documento línea por línea
+  revisor(a) {
+    caja(a.g, 6.4, 0.7, 4, gris, 0, 0.3, 0); caja(a.g, 5.8, 0.12, 3.4, blanco, 0, 1, 0, 0.04); [2.6, 1.8, 2.9, 2.2, 2.7, 1.5, 2.4, 2].forEach((d, i) => caja(a.g, 0.22, 0.07, d, a.c, -2.45 + i * 0.7, 1.1, -(2.9 - d) / 2, 0.02));
+    const p = a.movil(), l = a.movil(); for (const z of [-2.2, 2.2]) caja(p, 0.5, 2.6, 0.3, blanco, 0, 0.5, z); caja(p, 0.6, 0.5, 4.7, blanco, 0, 3, 0, 0.1); caja(p, 0.64, 0.12, 4.74, a.c, 0, 3.18, 0, 0.03);
+    aro(l, 0.85, 0.14, a.c, 0, 2, 0).rotation.x = Math.PI / 2; cilindro(l, 0.8, 0.8, 0.06, vidrio, 0, 1.97, 0).castShadow = false; cilindro(l, 0.1, 0.1, 1, blanco, 0, 2.1, -0.85, 12);
+    a.anima = () => { p.position.x = Math.sin(a.giro * 0.4) * 2.5; l.position.set(p.position.x, 0, Math.sin(a.giro * 1.5) * 1.2); };
+  },
+  // Bóveda con cerradura y radar
+  seguridad(a) {
+    caja(a.g, 4.6, 3, 4, blanco, -0.6, 0.3, -0.2, 0.16); caja(a.g, 4.9, 0.3, 4.3, gris, -0.6, 3.2, -0.2);
+    const d = new THREE.Group(); d.position.set(1.72, 1.75, -0.2); d.rotation.z = -Math.PI / 2; a.g.add(d); cilindro(d, 1.2, 1.28, 0.22, gris, 0, -0.1, 0, 40); cilindro(d, 1, 1, 0.2, a.c, 0, 0.1, 0, 40);
+    for (let i = 0; i < 8; i++) cilindro(d, 0.07, 0.07, 0.1, blanco, Math.cos(i * Math.PI / 4) * 1.1, 0.12, Math.sin(i * Math.PI / 4) * 1.1, 10);
+    const v = new THREE.Group(); v.position.y = 0.4; v.userData.movil = true; d.add(v); cilindro(v, 0.3, 0.3, 0.16, blanco, 0, -0.08, 0, 22); for (let i = 0; i < 3; i++) caja(v, 1.5, 0.12, 0.14, blanco, 0, 0, 0, 0.04).rotation.y = i * Math.PI / 3;
+    for (const s of [-1, 1]) { caja(a.g, 1.2, 1.5, 0.1, a.c, -1.6, 0.6, -0.2 + s * 2.03, 0.03); caja(a.g, 1.4, 0.12, 0.1, a.c, 0.3, 2.2, -0.2 + s * 2.03, 0.03); } caja(a.g, 0.1, 0.12, 2.6, a.c, -2.92, 2.2, -0.2, 0.03);
+    for (const [x, z] of [[3, 2.5], [3, -2.5], [-3.1, 2.5], [-3.1, -2.5]]) { cilindro(a.g, 0.12, 0.16, 0.9, blanco, x, 0.3, z, 14); esfera(a.g, 0.17, a.c, x, 1.3, z); }
+    cilindro(a.g, 0.5, 0.6, 0.35, gris, -1, 3.5, -0.4); const r = a.movil(); r.position.set(-1, 3.85, -0.4); cilindro(r, 0.1, 0.14, 0.8, blanco, 0, 0, 0, 14);
+    pon(r, new THREE.SphereGeometry(1.25, 28, 10, 0, 7, 0, 0.95), M(0xffffff, { side: THREE.DoubleSide }), 0, 1.15, 0.95).rotation.x = -Math.PI / 2 - 0.35; a.claros.push(r.children.at(-1).material); esfera(r, 0.15, a.c, 0, 1.35, 1);
+    const haz = a.movil(), hm = new THREE.MeshBasicMaterial({ color: 0x2fd06a, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), h = pon(haz, new THREE.CircleGeometry(4.3, 32, -0.28, 0.56), hm, -1, 5, -0.4, false); h.receiveShadow = false;
+    a.anima = () => { r.rotation.y = a.giro * 1.1; h.rotation.set(-Math.PI / 2, 0, a.giro * 1.1 - Math.PI / 2); hm.opacity = 0.26 * a.n * (1 - a.rojo); haz.visible = a.n > 0.02; v.rotation.y = Math.sin(a.giro * 0.6) * 2.4; };
+  },
+  // Pilas de monedas que suben y bajan
+  costos(a) {
+    cilindro(a.g, 2.7, 2.9, 0.4, gris, 0, 0.3, 0, 44);
+    const col = [[-1.5, 0.9, 1.1], [0, 1.5, 1.9], [1.5, 0.9, 2.5]].map(([x, z, h], i) => { cilindro(a.g, 0.72, 0.78, 0.16, blanco, x, 0.7, z); const ms = Array.from({ length: 10 }, (_, k) => { const g = a.movil(); cilindro(g, 0.62, 0.62, 0.2, k % 2 ? blanco : a.c, x, 0.86 + k * 0.23, z, 26); return g; }); return [ms, i, Math.round(h / 0.25)]; });
+    caja(a.g, 1.4, 0.5, 1, blanco, 0, 0.7, -1.4); const mo = a.movil(); mo.position.set(0, 2.45, -1.4); const d = cilindro(mo, 1.15, 1.15, 0.22, a.c, 0, -0.11, 0, 40); d.rotation.x = Math.PI / 2; d.position.y = 0; aro(mo, 1.15, 0.1, blanco, 0, 0, 0); for (const s of [-1, 1]) caja(mo, 0.2, 1, 0.1, blanco, 0, -0.5, s * 0.12, 0.03);
+    a.anima = () => { mo.rotation.y = 0.5 + a.giro * 1.2; col.forEach(([ms, i, h]) => ms.forEach((m, k) => (m.visible = k < (a.n < 0.02 ? h * 0.6 : 2 + (0.5 + 0.5 * Math.sin(a.giro * 0.8 + i * 1.9)) * (h - 1))))); };
+  },
+  // Imprenta: rodillos, hojas que salen y libros
+  documentacion(a) {
+    for (const z of [-1.3, 1.3]) caja(a.g, 3, 3, 0.35, blanco, -1.4, 0.3, z, 0.12); caja(a.g, 3.1, 0.3, 3, a.c, -1.4, 3.3, 0, 0.06); caja(a.g, 3.6, 0.6, 2.2, gris, 1.6, 0.3, 0); caja(a.g, 3.6, 0.08, 1.9, blanco, 1.6, 0.9, 0, 0.02);
+    const ro = [[-1.9, 2.4], [-0.9, 2.4], [-1.4, 1.3]].map(([x, y], i) => { const g = a.movil(); g.position.set(x, y, 0); g.rotation.x = Math.PI / 2; const r = new THREE.Group(); g.add(r); cilindro(r, 0.46, 0.46, 2.2, i === 2 ? a.c : blanco, 0, -1.1, 0, 26); for (let k = 0; k < 3; k++) caja(r, 0.12, 2.16, 0.12, i === 2 ? blanco : a.c, Math.cos(k * 2.1) * 0.44, -1.08, Math.sin(k * 2.1) * 0.44, 0.02); return [r, i === 2 ? -1 : 1]; });
+    const ho = [0, 1, 2].map(() => { const g = a.movil(); caja(g, 0.95, 0.05, 1.4, blanco, 0, 0, 0, 0.01); for (const z of [-0.35, 0, 0.35]) caja(g, 0.6, 0.03, 0.1, a.c, 0, 0.05, z, 0.01); return g; });
+    [0, 1, 2, 3].forEach((i) => caja(a.g, 1.1, 0.26, 0.8, i % 2 ? blanco : a.c, 2.4 + (i % 3) * 0.06, 0.3 + i * 0.27, 2.1, 0.04)); chimenea(a.g, -2.4, 3.6, 0, 1.3, a.c, 0.26); humo(a, -2.4, 5, 0);
+    a.anima = () => { ro.forEach(([r, v]) => (r.rotation.y = a.giro * 2 * v)); ho.forEach((g, i) => { const f = (a.giro * 0.2 + i / 3) % 1; g.position.set(-0.4 + f * 3.4, 1.02, 0); g.scale.setScalar(Math.max(0.001, Math.min(1, f * 10, (1 - f) * 10))); }); };
+  },
+  // Observatorio: cúpula que gira y barras en vivo
+  observabilidad(a) {
+    cilindro(a.g, 1.9, 2, 1.8, blanco, -1.3, 0.3, -0.5, 40); cilindro(a.g, 1.95, 1.95, 0.2, a.c, -1.3, 1.7, -0.5, 40);
+    const c = a.movil(); c.position.set(-1.3, 2.1, -0.5); pon(c, new THREE.SphereGeometry(1.88, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2), blanco, 0, 0, 0); caja(c, 0.75, 0.5, 2, a.c, 0, 1.15, 0.55, 0.08).rotation.x = 0.75; const te = cilindro(c, 0.3, 0.36, 2.2, blanco, 0, 0.7, 1.35); te.rotation.x = 0.95; const pu = cilindro(c, 0.34, 0.34, 0.2, a.c, 0, 0, 0); pu.position.set(0, 2.45, 2.24); pu.rotation.x = 0.95;
+    caja(a.g, 2.4, 0.3, 4.6, gris, 2.1, 0.3, 0); const b = Array.from({ length: 6 }, (_, i) => { const g = a.movil(); g.position.set(2.1, 0.6, -1.85 + i * 0.74); caja(g, 1.3, 1, 0.46, a.c, 0, 0, 0, 0.05); return g; });
+    a.anima = () => { c.rotation.y = 0.8 + Math.sin(a.giro * 0.4) * 1.5; b.forEach((g, i) => (g.scale.y = lerp(0.35 + (i % 3) * 0.2, 1.5 + 1.2 * Math.sin(a.giro * 1.7 + i * 1.1), a.n))); };
+  },
+  // Centro de datos: racks con luces y ventilador
+  servidores(a) {
+    caja(a.g, 6.2, 0.2, 4.8, gris, 0, 0.3, 0); const leds = [];
+    for (const z of [-1.4, 1.1]) for (const x of [-2.2, -0.75, 0.7, 2.15]) { caja(a.g, 1.25, 3, 1.2, blanco, x, 0.5, z, 0.08); for (let k = 0; k < 6; k++) for (const s of [-1, 1]) { caja(a.g, 1.02, 0.28, 0.05, gris, x, 0.75 + k * 0.43, z + s * 0.6, 0.01); if (k % 2 === (s > 0 ? 0 : 1)) { const g = a.movil(); caja(g, 0.7, 0.13, 0.05, a.c, x, 0.83 + k * 0.43, z + s * 0.635, 0.01); leds.push(g); } } }
+    caja(a.g, 5.6, 0.14, 0.3, a.c, 0, 3.5, -1.4, 0.03); caja(a.g, 5.6, 0.14, 0.3, a.c, 0, 3.5, 1.1, 0.03);
+    const v = [-1.5, 1.5].map((x) => { cilindro(a.g, 0.85, 0.85, 0.3, blanco, x, 3.5, -0.15); const g = a.movil(); g.position.set(x, 3.82, -0.15); for (let i = 0; i < 4; i++) { const h = new THREE.Group(); h.rotation.y = i * Math.PI / 2; g.add(h); caja(h, 0.66, 0.06, 0.26, a.c, 0.38, 0, 0, 0.02); } return g; });
+    a.anima = () => { v.forEach((g) => (g.rotation.y = a.giro * 5)); leds.forEach((g, i) => (g.visible = a.n < 0.05 || (Math.floor(a.giro * 5 + i * 1.7) * 7 + i * 3) % 5 !== 0)); };
+  },
+};
+// Agentes nuevos sin máquina propia: una turbina
+function maquinaGenerica(a) {
+  cilindro(a.g, 2, 2.2, 0.5, gris, 0, 0.3, 0, 40); cilindro(a.g, 1.2, 1.4, 2.6, blanco, 0, 0.8, 0, 36); cilindro(a.g, 1.36, 1.36, 0.3, a.c, 0, 1.9, 0, 36); esfera(a.g, 0.75, a.c, 0, 3.8, 0);
+  const g = a.movil(); g.position.y = 2.9; for (let i = 0; i < 3; i++) { const h = new THREE.Group(); h.rotation.y = i * 2.094; g.add(h); caja(h, 1.5, 0.12, 0.5, blanco, 1.6, 0, 0, 0.05); caja(h, 0.3, 0.16, 0.54, a.c, 2.3, -0.02, 0, 0.04); }
+  a.anima = () => (g.rotation.y = a.giro * 1.6);
+}
+const NOMBRE = { "tech-lead": "Tech lead", onboarding: "Onboarding", producto: "Producto", arquitecto: "Arquitecto", "desarrollador-backend": "Backend", "desarrollador-frontend": "Frontend",
+  infraestructura: "Infraestructura", cicd: "CI/CD", github: "GitHub", qa: "QA", revisor: "Revisor", seguridad: "Seguridad", costos: "Costos", documentacion: "Documentación", observabilidad: "Observabilidad", servidores: "Servidores" };
 
-  $("activas").innerHTML = act.map((t) => itemTarea(t, ahora)).join("") || '<li class="vacio">Ningún agente trabajando.</li>';
-  $("recientes").innerHTML = rec.map((t) => itemTarea(t, ahora)).join("") || '<li class="vacio">Nada en la última hora.</li>';
-  $("gh-meta").textContent = !github.habilitado ? "Consulta a GitHub desactivada." : github.error ? `Error: ${github.error}` : github.actualizado ? `Actualizado hace ${duracion(ahora - github.actualizado)}` : "Consultando…";
-  $("github").innerHTML = repos.map((r) => r.error
-    ? `<li class="item"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a><div class="mal meta">${esc(r.error)}</div></li>`
-    : `<li class="item"><div class="fila"><a class="agente" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a><span class="meta">${r.issues.length} issues · ${r.prs.length} PRs</span></div>
-       ${r.prs.slice(0, 5).map((p) => `<div class="meta"><a href="${esc(p.url)}" target="_blank" rel="noopener">#${p.number}</a> ${esc(p.title)} <span class="chip">${esc(p.headRefName)} → ${esc(p.baseRefName)}</span></div>`).join("")}
-       ${r.runs.slice(0, 4).map((x) => `<div class="meta">${iconoRun(x)} <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.workflowName)}</a> · ${esc(x.headBranch)}</div>`).join("")}
-     </li>`).join("") || `<li class="vacio">Ningún repo con el topic configurado.</li>`;
+const puestos = {}, clicables = [], sedes = {}, bloques = [];
+let medidas = { w: 60, d: 44, cx: 0 };
+const PASO_X = 9, PASO_Z = 7.6, CALLE = 6.6, PLAZA = 8.5;   // celda de cada máquina y distancia de la avenida a la primera fila
 
-  for (const li of document.querySelectorAll("li.item[data-id]")) li.onclick = () => seleccionar({ tipo: "tarea", datos: todas.find((t) => t.id === li.dataset.id) });
-
-  // En la escena, el filtro también aplica.
-  sincronizarTrabajadores(act);
-  sincronizarGithub(repos);
+function rutaDeLuz(x, z) {
+  // De EVI por la avenida, luego por el callejón entre máquinas y de ahí a la base
+  const xl = x - PASO_X / 2, v = (Math.abs(xl) < 2.2 ? [[xl, 0]] : [[0, 0], [xl, 0]]).concat([[xl, z], [x - 3.4, z]]).map(([a, b]) => new THREE.Vector3(a, 0.32, b));
+  const c = new THREE.CurvePath(); let ini = v[0];
+  for (let i = 1; i < v.length - 1; i++) {
+    const r = Math.min(1, v[i].distanceTo(v[i + 1]) * 0.45), en = v[i].clone().add(v[i - 1].clone().sub(v[i]).setLength(r)), sa = v[i].clone().add(v[i + 1].clone().sub(v[i]).setLength(r));
+    c.add(new THREE.LineCurve3(ini, en)); c.add(new THREE.QuadraticBezierCurve3(en, v[i], sa)); ini = sa;
+  }
+  c.add(new THREE.LineCurve3(ini, v.at(-1))); return c;
+}
+function construirMaquina(ag, zona, areaId, x, z) {
+  const g = grupo(planta, x, z); caja(g, 7, 0.3, 6, blanco, 0, 0, 0, 0.12);
+  caja(g, 7.5, 0.2, 6.5, borde, 0, 0, 0, 0.08);   // borde verde fijo: delimita a cada agente, trabaje o no
+  const a = { id: ag.id, zona, area: areaId, g, x, z, c: M(0xdfe5ec, { roughness: 0.4 }), claros: [], estado: "libre", fase: "apagado", t0: 0, n: 0, rojo: 0, giro: (x * 7 + z) % 5 + 5, anima() {} };
+  a.movil = () => grupo(g, 0, 0, true); a.vapores = a.movil(); a.vapores.visible = false;
+  (MAQUINAS[ag.id] || maquinaGenerica)(a);
+  a.curva = rutaDeLuz(x, z);
+  pon(planta, new THREE.TubeGeometry(a.curva, 90, 0.2, 8), blanco, 0, 0, 0);
+  a.tubo = new THREE.ShaderMaterial({ transparent: true, uniforms: { cab: { value: 1 }, lleno: { value: 0 }, t: { value: 0 }, largo: { value: a.curva.getLength() }, color: { value: new THREE.Color(0x1fae50) } },
+    vertexShader: "varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: "uniform float cab,lleno,t,largo;uniform vec3 color;varying vec2 vUv;varying vec3 vN;void main(){if(vUv.x>cab)discard;float o=.5+.5*sin(vUv.x*largo*1.6-t*5.);gl_FragColor=vec4(mix(color,vec3(.45,.95,.62),o*.55)*(.85+.15*vN.y),lleno);\n#include <colorspace_fragment>\n}" });
+  a.luz = pon(planta, new THREE.TubeGeometry(a.curva, 120, 0.25, 10), a.tubo, 0, 0, 0, false); a.luz.userData.movil = true; a.luz.visible = false;
+  a.paq = esfera(planta, 0.45, new THREE.MeshBasicMaterial({ color: 0x35d16f }), 0, 0, 0); a.paq.userData.movil = true; a.paq.visible = a.paq.castShadow = false;
+  const hit = pon(planta, new THREE.BoxGeometry(7.4, 5, 6.4), blanco, x, 2.5, z); Object.assign(hit.userData, { movil: true, agente: ag.id }); hit.visible = false; clicables.push(hit);
+  a.et = etiqueta(NOMBRE[ag.id] || ag.id, new THREE.Vector3(x, { "tech-lead": 8, infraestructura: 7.6, seguridad: 7, github: 6.8, qa: 6 }[ag.id] || 5.9, z), "agente"); a.et.el.title = ag.descripcion || ag.id; a.et.el.onclick = () => seleccionar(ag.id);
+  puestos[ag.id] = a;
 }
 
-function seleccionar(sel) {
-  const d = sel?.datos; const caja = $("seleccion");
-  if (!d) { caja.innerHTML = ""; return; }
-  if (sel.tipo === "tarea") caja.innerHTML = `<div class="agente">${esc(d.agente)}</div><div>${esc(d.tarea)}</div>
-    <div class="meta">${esc(d.proyecto)} · ${esc(d.maquina)} · ${esc(d.usuario)}</div><div class="meta">Estado: ${esc(d.estado)} · desde ${new Date(d.inicio * 1000).toLocaleTimeString()}</div>`;
-  else if (sel.tipo === "pr") caja.innerHTML = `<div class="agente"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.repo)} #${d.number}</a></div><div>${esc(d.title)}</div>
-    <div class="meta">${esc(d.headRefName)} → ${esc(d.baseRefName)} · ${esc(d.author)}${d.isDraft ? " · borrador" : ""}</div>`;
-  else if (sel.tipo === "issues") caja.innerHTML = `<div class="agente">${esc(d.repo)} · issues abiertos</div>` +
-    d.issues.slice(0, 10).map((i) => `<div class="meta"><a href="${esc(i.url)}" target="_blank" rel="noopener">#${i.number}</a> ${esc(i.title)} ${i.labels.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div>`).join("");
+function construirCampus() {
+  // EVI tiene plaza propia en el centro y las áreas se suman a sus lados: la primera a la derecha, la segunda a la
+  // izquierda… Cada área es una plataforma con sus subáreas a los dos lados de una avenida.
+  const limite = { 1: PLAZA, "-1": PLAZA };
+  catalogo.areas.forEach((a, k) => {
+    const zs = a.zonas.filter((z) => z.agentes.length), filas = [[], []], ancho = [-2, -2];
+    for (const z of zs) { const b = { area: a, zona: z, cols: Math.ceil(z.agentes.length / 2) }, f = ancho[1] < ancho[0] ? 1 : 0; filas[f].push(b); ancho[f] += b.cols * PASO_X + 3; }
+    const w = zs.length ? Math.max(...ancho) + 3.6 : PASO_X + 2, d = zs.length ? (CALLE + PASO_Z * 1.5 + 2.4) * 2 : PASO_Z * 2 + 2, lado = k % 2 ? -1 : 1;
+    const cx = lado * (limite[lado] + w / 2); limite[lado] += w + 3;
+    sedes[a.id] = { x0: cx - w / 2, x1: cx + w / 2, z0: -d / 2, z1: d / 2 };
+    caja(planta, w, 0.08, d, plataforma, cx, 0, 0, 0.04);
+    rotulo(a.nombre + (zs.length ? "" : " · sin agentes"), cx, 0, w, d, 1.9, "area");
+    if (!zs.length) for (const i of [0, 1]) edificio(planta, cx, (i - 0.5) * PASO_Z, 5 - i * 0.8, 2.4 + i * 1.2, 3.8, gris, gris);   // área sin agentes: edificios apagados
+    filas.forEach((fila, f) => {
+      const s = f ? 1 : -1, cz = s * (CALLE + PASO_Z / 2), dz = PASO_Z * 2; let x0 = cx - ancho[f] / 2;
+      for (const b of fila) {
+        const wb = b.cols * PASO_X + 1, bx = x0 + wb / 2; caja(planta, wb, 0.18, dz, losa, bx, 0, cz, 0.05);
+        Object.assign(b, { cx: bx, cz, w: wb, d: dz }); bloques.push(b);
+        rotulo(b.zona.nombre, bx, cz, wb, dz, 1.1, "zona");
+        for (let i = 0; i < b.cols * 2; i++) {
+          const x = x0 + 1 + PASO_X * (Math.floor(i / 2) + 0.5), z = s * (CALLE + (i % 2) * PASO_Z);   // el metro extra es el callejón de la tubería
+          if (i < b.zona.agentes.length) construirMaquina(b.zona.agentes[i], b.zona, a.id, x, z);
+          else { arbol(x - 1.6, z - 0.8, 1.15); arbol(x + 0.4, z + 0.9, 0.85); arbol(x + 1.8, z - 1, 1); }
+        }
+        x0 += wb + 2;
+      }
+    });
+  });
+  const W = limite[1] + limite[-1] - 6, X = W / 2, CX = (limite[1] - limite[-1]) / 2; medidas = { w: W, d: (CALLE + PASO_Z * 1.5 + 2.4) * 2, cx: CX };
+
+  construirEvi(); construirPantalla(-1, -14.5);
+  // Patio de carga con un bus eléctrico, al frente de la plaza
+  { const g = grupo(planta, -1, 15); caja(g, 7, 0.12, 8, losa, 0, 0, 0); for (const z of [-2, 2]) { caja(g, 0.5, 1.6, 0.5, blanco, -2.6, 0.1, z); for (const s of [-1, 1]) caja(g, 0.08, 0.5, 0.3, verde, -2.6 + s * 0.26, 0.9, z, 0.02); }
+    caja(g, 4.8, 1.35, 1.35, blanco, 0.6, 0.35, 2, 0.18); caja(g, 4.4, 0.46, 1.39, verde, 0.6, 0.95, 2, 0.1); caja(g, 2.6, 0.14, 1, gris, 0.6, 1.68, 2); for (const x of [-0.9, 2.1]) for (const z of [1.4, 2.6]) cilindro(g, 0.3, 0.3, 0.2, gris, x, 0.3, z, 18).rotation.x = Math.PI / 2; }
+  // Decorado alrededor: no cambia con los agentes
+  const Z = CALLE + PASO_Z * 1.5 + 6.5;
+  nave(planta, CX - X * 0.6, -Z - 1, 7, 2.6, 5); edificio(planta, CX + X * 0.25, -Z - 1, 5, 4, 4); { const g = grupo(planta, CX + X * 0.8, -Z); caja(g, 6, 0.4, 2.4, blanco, 0, 0, 0); for (const x of [-1.9, 0, 1.9]) silo(g, x, 0, 0.78, 2, 0.4); }
+  edificio(planta, CX - X * 0.75, Z + 3, 4.4, 2.6, 3.6);
+  for (let i = 0; i < 26; i++) { const t = i / 26 * Math.PI * 2 + 0.06, x = CX + Math.cos(t) * (X + 8 + (i % 3) * 1.5), z = Math.sin(t) * (Z + 4 + (i % 2) * 2); if (Math.abs(z) > Z - 3 || Math.abs(x - CX) > X + 4) arbol(x, z, 0.85 + (i % 3) * 0.2); }
+  for (let i = 0; i < 8; i++) { const t = (i + 0.5) * Math.PI / 4; arbol(Math.cos(t) * 5.9, Math.sin(t) * 5.9, 0.7); }
+  plantarHojas();
+  const S = Math.max(W, Z * 2) * 0.62 + 6; Object.assign(sol.shadow.camera, { left: -S, right: S, top: S * 0.85, bottom: -S * 0.85, near: 1, far: 220 }); sol.shadow.camera.updateProjectionMatrix(); sol.position.set(CX + 40, 85, -34); sol.target.position.set(CX, 0, 0);
+  piso = pon(planta, new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ color: 0x3a5275 }), 0, 0, 0, false); piso.rotation.x = -Math.PI / 2; piso.userData.movil = true;
+  hornear(planta);
+  for (const a of Object.values(puestos)) a.anima(0);
+  ajustar(); temaEscena(temaActual()); vistaGeneral(false);
+}
+let piso;
+
+// ---------- pantalla gigante con los datos en vivo (se lee por los dos lados)
+const lienzo = Object.assign(document.createElement("canvas"), { width: 1280, height: 720 }), texPantalla = new THREE.CanvasTexture(lienzo);
+texPantalla.colorSpace = THREE.SRGBColorSpace; texPantalla.anisotropy = 8;
+function construirPantalla(x, z) {
+  const g = grupo(planta, x, z); g.rotation.y = -Math.PI / 4;   // de frente a la vista inicial
+  caja(g, 0.5, 6.9, 11.6, blanco, 0, 1, 0, 0.12); for (const z of [-4, 4]) { caja(g, 0.5, 1.3, 0.6, gris, 0, 0, z); caja(g, 2, 0.2, 1.2, blanco, 0, 0, z); }
+  for (const s of [-1, 1]) { const p = pon(g, new THREE.PlaneGeometry(11.1, 6.24), new THREE.MeshBasicMaterial({ map: texPantalla }), s * 0.27, 4.45, 0, false); p.rotation.y = s * Math.PI / 2; p.userData.movil = true; }
+}
+function dibujarPantalla() {
+  const os = temaActual() === "oscuro", c = os ? { f: "#11161d", p: "#1a212b", t: "#e6e9ef", s: "#98a3b3", v: "#2ea043", b: "#2c6b41" } : { f: "#ffffff", p: "#f1f5f9", t: "#16231b", s: "#56655c", v: "#1c8a43", b: "#8fd3a8" }, g = lienzo.getContext("2d");
+  const tx = (x, y, s, txt, col = c.t, w = 600) => { g.fillStyle = col; g.font = `${w} ${s}px "Segoe UI",system-ui,sans-serif`; g.fillText(txt, x, y); }, rr = (x, y, w, h, r, col) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const tareas = [...(estado?.activas || []), ...(estado?.recientes || [])], repos = (estado?.github?.repos || []).filter((r) => !r.error), act = estado?.activas || [];
+  const suma = (k) => (repos.length ? repos.reduce((n, r) => n + r[k].length, 0) : "—");
+  g.fillStyle = c.f; g.fillRect(0, 0, 1280, 720); tx(56, 86, 46, "Fábrica de agentes"); g.textAlign = "right"; tx(1220, 84, 28, estado ? hora(estado.ahora) : "Conectando…", c.s, 500); g.textAlign = "left";
+  [["Trabajando", new Set(act.map((t) => corto(t.agente))).size], ["Tareas en 1 h", tareas.length], ["PRs abiertos", suma("prs")], ["Issues", suma("issues")]].forEach(([n, v], i) => { rr(56 + i * 296, 130, 276, 150, 20, i ? c.p : c.v); tx(80 + i * 296, 178, 26, n, i ? c.s : "#fff", 500); tx(80 + i * 296, 252, 66, String(v), i ? c.t : "#fff", 700); });
+  rr(56, 310, 500, 354, 20, c.p); tx(84, 358, 28, "Inicios, última hora");
+  const cubos = Array(6).fill(0); for (const t of tareas) { const k = 5 - Math.floor((estado.ahora - t.inicio) / 600); if (k >= 0) cubos[Math.min(5, k)]++; } const mx = Math.max(1, ...cubos);
+  cubos.forEach((v, i) => { const h = Math.max(6, v / mx * 190); rr(92 + i * 74, 606 - h, 48, h, 8, i === 5 ? c.v : c.b); g.textAlign = "center"; tx(116 + i * 74, 642, 20, i === 5 ? "ahora" : `-${(5 - i) * 10}`, c.s, 500); g.textAlign = "left"; });
+  rr(576, 310, 648, 354, 20, c.p); tx(604, 358, 28, act.length ? "En curso" : "Últimas tareas");
+  const lista = (act.length ? act : tareas).slice(0, 4), corta = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+  if (!lista.length) tx(604, 420, 26, "Sin actividad en la última hora", c.s, 500);
+  lista.forEach((t, i) => { const y = 412 + i * 66; g.fillStyle = t.estado === "activa" ? c.v : t.estado === "perdida" ? "#e5484d" : c.s; g.beginPath(); g.arc(614, y - 9, 8, 0, 7); g.fill(); tx(636, y, 27, NOMBRE[corto(t.agente)] || corta(corto(t.agente), 18)); tx(636, y + 27, 20, corta(`${t.tarea || "sin descripción"} · ${t.proyecto}`, 52), c.s, 500); });
+  texPantalla.needsUpdate = true;
 }
 
-// Clic en la escena (sin confundirlo con arrastrar la cámara).
-const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2();
-let abajo = null;
-renderer.domElement.addEventListener("pointerdown", (e) => (abajo = [e.clientX, e.clientY]));
-renderer.domElement.addEventListener("pointerup", (e) => {
-  if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5) return;
-  const r = renderer.domElement.getBoundingClientRect();
-  puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  rayo.setFromCamera(puntero, camara);
-  const hit = rayo.intersectObjects(clicables, false)[0];
-  const obj = hit && (hit.object.userData.raiz || hit.object);
-  seleccionar(obj?.userData);
-  if (obj) $("panel").classList.remove("oculto");
+// ---------- EVI en el centro. El chat avisa por BroadcastChannel (misma dirección, mismo navegador)
+const ORBE_TEXTO = { idle: "En reposo", writing: "escribiendo…", listening: "Escuchando…", transcribing: "Transcribiendo…", thinking: "Pensando…", speaking: "Hablando…", acting: "Aplicando un cambio…" };
+const orbe = { estado: "idle", nivel: 0, lvl: 0, giro: 0, quien: null, texto: "", ultimo: -1e9, mensajes: 0, ultimoMensaje: 0, ondas: [] };
+const ORBE_FORZADO = new URLSearchParams(location.search).get("orbe");
+const nucleoMat = M(0x23b25a, { emissive: 0x1fa04d, roughness: 0.25 });
+function construirEvi() {
+  const g = grupo(planta, 0, 0); cilindro(g, 7, 7, 0.08, plataforma, 0, 0, 0, 72); cilindro(g, 4.6, 4.6, 0.16, losa, 0, 0, 0, 64); cilindro(g, 3.3, 3.5, 0.35, blanco, 0, 0, 0, 56); cilindro(g, 2.5, 2.7, 0.35, gris, 0, 0.35, 0, 56); cilindro(g, 1.25, 1.7, 1, blanco, 0, 0.7, 0, 40);
+  for (let i = 0; i < 12; i++) caja(g, 0.18, 0.3, 0.18, verde, Math.cos(i * Math.PI / 6) * 3, 0.35, Math.sin(i * Math.PI / 6) * 3, 0.04);
+  orbe.nucleo = esfera(g, 1.15, nucleoMat, 0, 3.1, 0); orbe.aros = [1.65, 1.95].map((r, i) => { const a = aro(g, r, 0.055, i ? verde : blanco, 0, 3.1, 0); a.rotation.x = 1.2 + i * 0.5; return a; });
+  const domo = pon(g, new THREE.SphereGeometry(2.4, 36, 18, 0, 7, 0, Math.PI / 2), vidrio, 0, 0.7, 0, false); domo.scale.y = 1.75;
+  for (const m of [orbe.nucleo, ...orbe.aros]) { m.userData.movil = true; m.castShadow = false; }
+  const hit = pon(planta, new THREE.CylinderGeometry(3.2, 3.5, 5.2, 12), blanco, 0, 2.6, 0); Object.assign(hit.userData, { movil: true, orbe: true }); hit.visible = false; clicables.push(hit);
+  orbe.et = etiqueta("EVI", new THREE.Vector3(0, 6, 0), "recepcion");
+}
+function onda() {
+  const m = pon(planta, (geos.onda ??= new THREE.RingGeometry(0.93, 1, 72)), new THREE.MeshBasicMaterial({ color: 0x2fd06a, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 0, 0.2, 0, false);
+  m.rotation.x = -Math.PI / 2; m.userData.movil = true; orbe.ondas.push({ m, t0: performance.now() });
+}
+function animarEvi(t, dt) {
+  const ahora = performance.now();
+  if (ahora - orbe.ultimo > 4000) { orbe.estado = "idle"; orbe.nivel = 0; }   // sin noticias del chat: está cerrado o en segundo plano
+  if (ORBE_TEXTO[ORBE_FORZADO]) { orbe.estado = ORBE_FORZADO; orbe.nivel = 0.5 + 0.3 * Math.sin(t * 3); orbe.ultimo = ahora; }   // ?orbe=<estado>: demostración
+  const activo = orbe.estado !== "idle"; orbe.lvl += (orbe.nivel - orbe.lvl) * Math.min(1, dt * 10);
+  if (!quieto) orbe.giro += dt * (activo ? 2.2 : 0.5);
+  orbe.nucleo.position.y = 3.1 + Math.sin(t * 1.3) * 0.1; orbe.nucleo.scale.setScalar(quieto ? 1 : 1 + orbe.lvl * 0.28 + (activo ? Math.sin(t * 4) * 0.03 : 0));
+  nucleoMat.emissiveIntensity = (temaActual() === "oscuro" ? 0.95 : 0.35) + (activo ? 0.25 : 0) + orbe.lvl * 0.4; orbe.aros[0].rotation.z = orbe.giro; orbe.aros[1].rotation.y = orbe.giro * 0.8;
+  for (const o of [...orbe.ondas]) { const k = (ahora - o.t0) / 2200; if (k >= 1 || quieto) { planta.remove(o.m); o.m.material.dispose(); orbe.ondas.splice(orbe.ondas.indexOf(o), 1); } else { o.m.scale.setScalar(3.5 + k * 16); o.m.material.opacity = 0.8 * (1 - k); } }
+  const txt = ("EVI · " + (orbe.estado === "writing" ? `${orbe.quien ? orbe.quien.split(" ")[0] : "Alguien"} está escribiendo…` : activo ? orbe.texto || ORBE_TEXTO[orbe.estado] : orbe.quien && ahora - orbe.ultimo < 4000 ? `Con ${orbe.quien.split(" ")[0]}` : "")).replace(/ · $/, "");
+  if (orbe.et.el.textContent !== txt) orbe.et.el.textContent = txt;
+}
+if ("BroadcastChannel" in window) {
+  new BroadcastChannel("evi-estado").onmessage = ({ data: d }) => {
+    if (!d || typeof d !== "object") return;
+    orbe.ultimo = performance.now();
+    if (d.quien) orbe.quien = String(d.quien).slice(0, 60);
+    if (d.tipo === "estado") {
+      orbe.estado = ORBE_TEXTO[d.estado] ? d.estado : "idle";
+      orbe.nivel = Math.max(0, Math.min(1, Number(d.nivel) || 0));
+      orbe.texto = typeof d.texto === "string" ? d.texto.slice(0, 60) : "";
+    } else if (d.tipo === "mensaje") {
+      orbe.mensajes++; orbe.ultimoMensaje = Date.now();
+      onda();
+    } else if (d.tipo === "encargo") {
+      onda(); setTimeout(onda, 350);
+      orbe.ultimoEncargo = `${String(d.agente).slice(0, 40)} en ${String(d.repo).slice(0, 60)}`;
+    }
+    if ($("detalle").classList.contains("on") && $("detalle").dataset.evi) mostrarEvi();
+  };
+}
+
+// Ficha de EVI al hacer clic en el orbe
+function mostrarEvi() {
+  seleccionado = null; modoFoco(false);
+  const enCurso = (estado?.activas || []).filter((t) => (t.usuario || "").startsWith("EVI"));
+  const conectado = performance.now() - orbe.ultimo < 4000;
+  $("detCuerpo").innerHTML = `<div class="pre">Centro de la planta</div>
+    <div style="display:flex;gap:8px;align-items:center"><h3>🟢 EVI</h3><span class="pill ${conectado ? "verde" : ""}">${conectado ? esc(ORBE_TEXTO[orbe.estado] === "escribiendo…" ? "Escribiendo" : ORBE_TEXTO[orbe.estado]) : "Chat cerrado"}</span></div>
+    <p>Recibe los pedidos en el chat y los reparte entre los agentes. Cada encargo sale de aquí como una luz verde hasta la máquina del agente.</p>
+    <p><b style="color:var(--texto)">Conversando con:</b> ${conectado && orbe.quien ? esc(orbe.quien) : "nadie ahora"}</p>
+    <p><b style="color:var(--texto)">Mensajes vistos aquí:</b> ${orbe.mensajes}${orbe.ultimoMensaje ? ` · el último a las ${new Date(orbe.ultimoMensaje).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}` : ""}</p>
+    <p><b style="color:var(--texto)">Encargos en curso:</b> ${enCurso.length ? enCurso.map((t) => `${esc(corto(t.agente))} (${esc(t.proyecto)})`).join(", ") : "ninguno"}</p>
+    ${orbe.ultimoEncargo ? `<p><b style="color:var(--texto)">Último encargo:</b> ${esc(orbe.ultimoEncargo)}</p>` : ""}
+    <p><a href="../" target="evi-chat">Abrir el chat de EVI →</a></p>`;
+  $("detalle").dataset.evi = "1";
+  $("detalle").classList.add("on"); ponerDesp();
+  pintarTabla(); pintarMapa();
+}
+
+// ---------- encendido: libre → viaja el encargo → trabaja → destello (o rojo si falla) → libre
+const seg = () => performance.now() / 1000, VIAJE = 2.6, encendido = new THREE.Color(VERDE), rojo = new THREE.Color(ROJO), apagado = new THREE.Color(), _c = new THREE.Color();
+function poner(a, fase) { a.fase = fase; a.t0 = seg(); rotularAgente(a); }
+// El nombre de un agente aparece solo si trabaja (o acaba de terminar o fallar), si está elegido o al pasar el puntero
+let sobre = null;
+function rotularAgente(a) { a.et.el.className = `et agente ${a.estado}${a.fase !== "apagado" ? " viva" : ""}${a.id === seleccionado ? " sel" : ""}${a.id === sobre ? " sobre" : ""}`; }
+function pasarSobre(id) { if (id === sobre) return; const antes = puestos[sobre]; sobre = id; for (const a of [antes, puestos[id]]) if (a) rotularAgente(a); }
+let primera = true;
+function sincronizarMaquinas(todos) {
+  for (const a of Object.values(puestos)) {
+    const e = todos[a.id], antes = a.estado; a.estado = e?.estado || "libre";
+    rotularAgente(a);
+    if (a.estado === "trabajando" && antes !== "trabajando") {
+      poner(a, primera ? "trabajando" : "viaje"); if (!primera) { onda(); if (siguiendo) seleccionar(a.id); }
+    } else if (antes === "trabajando" && a.estado !== "trabajando") {
+      const enc = encargos?.find((x) => corto(x.agente) === a.id), fallo = a.estado === "perdida" || (enc && ["error", "cancelado"].includes(enc.estado) && estado.ahora - (enc.fin || 0) < 60);
+      poner(a, fallo ? "falla" : "listo");
+    }
+  }
+  if (estado) primera = false;
+  if (siguiendo && !Object.values(puestos).some((a) => a.estado === "trabajando")) { if (seleccionado && seg() > finSeguir) seleccionar(null); } else finSeguir = seg() + 6;
+}
+function animarMaquinas(t, dt) {
+  let viva = false; const noche = temaActual() === "oscuro";
+  for (const a of Object.values(puestos)) {
+    if (a.fase === "viaje" && seg() - a.t0 > VIAJE) poner(a, "trabajando");
+    if ((a.fase === "listo" && seg() - a.t0 > 3.4) || (a.fase === "falla" && seg() - a.t0 > 5.5)) poner(a, "apagado");
+    const q = seg() - a.t0, f = a.fase, meta = f === "trabajando" ? 1 : f === "listo" ? 1 - sube(q, 0.7, 3.2) : f === "falla" ? 1 - sube(q, 3.8, 5.3) : 0;
+    const mueve = f !== "apagado" || a.n > 0; if (!mueve && a.tema === noche) continue;
+    a.tema = noche; viva ||= mueve;
+    a.n += (meta - a.n) * Math.min(1, dt * (f === "trabajando" ? 1.6 : 5)); if (a.n < 0.002) a.n = 0;
+    a.rojo += ((f === "falla" ? 1 : 0) - a.rojo) * Math.min(1, dt * 6); if (!quieto && f !== "falla") a.giro += dt * a.n * 1.5;
+    const pulso = f === "falla" && !quieto ? 0.65 + 0.35 * Math.sin(q * 7) : 1, destello = f === "listo" ? Math.max(0, 1 - q / 0.9) : 0;
+    a.c.color.copy(apagado).lerp(_c.copy(encendido).lerp(rojo, a.rojo), a.n * pulso); a.c.emissive.copy(a.rojo > 0.5 ? rojo : encendido); a.c.emissiveIntensity = a.n * pulso * (noche ? 0.75 : 0.22) + destello * 1.1;
+    const k = Math.min(1, q / VIAJE), u = a.tubo.uniforms; u.cab.value = f === "viaje" ? k : 1; u.lleno.value = f === "viaje" ? 1 : a.n * (1 - a.rojo); u.t.value = t; a.luz.visible = u.lleno.value > 0.01;
+    a.paq.visible = f === "viaje"; if (a.paq.visible) { a.curva.getPointAt(k, a.paq.position); a.paq.position.y = 0.5; }
+    a.vapores.visible = a.n > 0.02 && !quieto; if (a.vapores.visible) for (const v of a.vapores.children) { const [x, y, z, f0] = v.userData.o, h = (f0 + t * 0.22) % 1; v.position.set(x + h * 0.7, y + h * 2.2, z - h * 0.4); v.scale.setScalar(0.18 + h * 0.55); v.material.opacity = a.n * (1 - a.rojo) * 0.7 * Math.sin(Math.PI * h); }
+    a.anima(t);
+  }
+  return viva;
+}
+
+// ---------- tema
+let viejoTema;
+function temaEscena(nombre) {
+  const o = nombre === "oscuro"; escena.background = new THREE.Color(o ? 0x0f1115 : 0xeef2f7);
+  cielo.color.set(o ? 0xb9c9e0 : 0xffffff); cielo.groundColor.set(o ? 0x1a222d : 0xcdd8e6); cielo.intensity = o ? 1.05 : 2.1; sol.intensity = o ? 0.7 : 1.35; relleno.intensity = o ? 0.35 : 0.8;
+  blanco.color.set(o ? 0x5d6875 : 0xffffff); gris.color.set(o ? 0x46505c : 0xe3e8ef); losa.color.set(o ? 0x2b333d : 0xf7f9fb); apagado.set(o ? 0x3b4450 : 0xd5dde7); ventana.emissiveIntensity = o ? 0.75 : 0; borde.emissiveIntensity = o ? 0.35 : 0; plataforma.color.set(o ? 0x20262f : 0xe3e9f0);
+  for (const a of Object.values(puestos)) for (const m of a.claros) m.color.copy(blanco.color);
+  if (piso) { piso.material.color.set(o ? 0 : 0x3a5275); piso.material.opacity = o ? 0.5 : 0.2; }
+  dibujarPantalla(); sombras = true;
+}
+
+// ---------- cámara: vuelos, enfoque y minimapa
+let vuelo = null, desp = 0, despMeta = 0, ppu = 14, sombras = true, siguiendo = false, finSeguir = 0, toque = 0;
+const esf = new THREE.Spherical(), leerEsf = () => esf.setFromVector3(_v.copy(camara.position).sub(controles.target));
+function volar(d, dur = 1200) {
+  // Descarga la inercia pendiente: si no, se suma al final del vuelo y la cámara cae en otro lado
+  const inercia = controles.enableDamping; controles.enableDamping = false; controles.update(); controles.enableDamping = inercia;
+  leerEsf(); const o = controles.target, az = d.az ?? esf.theta;
+  vuelo = { a: [o.x, o.y, o.z, camara.zoom, esf.theta, esf.phi], b: [d.x ?? o.x, d.y ?? 0, d.z ?? o.z, d.zoom ?? camara.zoom, d.corto ? esf.theta + Math.atan2(Math.sin(az - esf.theta), Math.cos(az - esf.theta)) : az, d.pol ?? esf.phi], t0: performance.now(), dur: quieto ? 1 : dur };
+}
+function animarVuelo(ahora) {
+  if (!vuelo) return;
+  const k = Math.min(1, (ahora - vuelo.t0) / vuelo.dur), e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, v = vuelo.a.map((x, i) => lerp(x, vuelo.b[i], e));
+  controles.target.set(v[0], v[1], v[2]); camara.zoom = v[3]; camara.position.setFromSphericalCoords(DIST, v[5], v[4]).add(controles.target); camara.lookAt(controles.target); camara.updateProjectionMatrix();
+  if (k >= 1) vuelo = null;
+}
+const ancha = () => contenedor.clientWidth > 900;
+function encuadre() {   // el punto que se mira queda al centro de la parte libre, no debajo de los paneles
+  const w = contenedor.clientWidth, h = contenedor.clientHeight, dy = !ancha() && $("detalle").classList.contains("on") ? h * 0.2 : 0, cx = w / 2 - desp, cy = h / 2 - dy;
+  camara.left = -w / 2 / ppu; camara.right = w / 2 / ppu; camara.top = h / 2 / ppu; camara.bottom = -h / 2 / ppu;
+  camara.setViewOffset(w, h, desp, dy, w, h);   // a diferencia de correr los bordes, respeta el zoom
+  capaEt.classList.toggle("estrecha", !ancha());
+  $("foco").style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent 230px, color-mix(in srgb, var(--fondo) 68%, transparent) 480px)`;
+}
+function ajustar() {
+  if (document.body.classList.contains("vista-mapa")) return pintarMapa();
+  const w = contenedor.clientWidth, h = contenedor.clientHeight; if (!w || !h) return;
+  const libre = ancha() ? w - 380 : w, lado = (medidas.w + medidas.d) * 0.707;
+  ppu = Math.max(4, Math.min(libre / (lado + 7), (h - 110) / (lado * 0.515 + 3))); controles.minZoom = 0.6; controles.maxZoom = 95 / ppu;
+  renderer.setSize(w, h); ponerDesp(); desp = despMeta; encuadre(); sombras = true;
+}
+addEventListener("resize", ajustar);
+function ponerDesp() { despMeta = !ancha() ? 0 : $("detalle").classList.contains("on") && contenedor.clientWidth > 1250 ? 350 : 190; if (!ancha() && orbe.nucleo && contenedor.clientWidth) encuadre(); }
+function modoFoco(si) {
+  $("foco").classList.toggle("on", si); capaEt.classList.toggle("foco", si); controles.mouseButtons.LEFT = si ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN; controles.touches.ONE = si ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN; controles.mouseButtons.RIGHT = si ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+}
+function acercarPuesto(p) { modoFoco(true); volar({ x: p.x, y: 2, z: p.z, zoom: Math.min(controles.maxZoom, 46 / ppu), pol: 1.08 }); }
+function vistaGeneral(suave = true) { modoFoco(false); volar({ x: medidas.cx + 5, y: 0, z: 5, zoom: 1,   // un poco arriba: abajo están el seguimiento y el minimapa
+    az: AZ0, corto: true, pol: POL0 }, suave ? 1300 : 1); }
+function encuadrarSede(s) { const lado = (s.x1 - s.x0 + s.z1 - s.z0) * 0.707; modoFoco(false); volar({ x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, zoom: Math.max(1, Math.min(controles.maxZoom, (contenedor.clientWidth - 420) / ppu / (lado + 8))) }); }
+function girar(d) {   // pulsaciones seguidas se acumulan, sin cortar un vuelo en curso
+  leerEsf(); const b = vuelo?.b; volar(b ? { x: b[0], y: b[1], z: b[2], zoom: b[3], az: b[4] + d, pol: b[5] } : { y: controles.target.y, az: esf.theta + d }, 600);
+}
+function seguir(si) { siguiendo = si; $("seguir").setAttribute("aria-pressed", si); if (si) { const a = Object.values(puestos).find((x) => x.estado === "trabajando"); if (a) seleccionar(a.id); finSeguir = seg() + 6; } }
+$("inicio").onclick = () => { seguir(false); if (seleccionado || $("detalle").classList.contains("on")) seleccionar(null); else vistaGeneral(); };
+$("girarIzq").onclick = () => girar(-Math.PI / 4); $("girarDer").onclick = () => girar(Math.PI / 4); $("seguir").onclick = () => seguir(!siguiendo);
+controles.addEventListener("start", () => { vuelo = null; toque = performance.now(); });
+controles.addEventListener("change", () => (toque = performance.now()));
+renderer.domElement.addEventListener("pointermove", (e) => { if (e.buttons && siguiendo) seguir(false); });
+renderer.domElement.addEventListener("wheel", () => { if (siguiendo) seguir(false); }, { passive: true });
+
+// Orden para pasar de un agente a otro: primero los que trabajan
+const enOrden = () => { const l = agentesArea().map((a) => a.id).filter((id) => puestos[id]); return [...l.filter((i) => puestos[i].estado === "trabajando"), ...l.filter((i) => puestos[i].estado !== "trabajando")]; };
+function pasar(d) { const l = enOrden(); if (l.length) { seguir(false); const i = l.indexOf(seleccionado); seleccionar(l[i < 0 ? (d > 0 ? 0 : l.length - 1) : (i + d + l.length) % l.length]); } }
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase(), enMapa = document.body.classList.contains("vista-mapa");
+  if (k === "arrowright") pasar(1); else if (k === "arrowleft") pasar(-1); else if (k === "escape") { seguir(false); seleccionar(null); if (!enMapa) vistaGeneral(); } else if (!enMapa && k === "q") girar(-Math.PI / 4); else if (!enMapa && k === "e") girar(Math.PI / 4); else return;
+  e.preventDefault();
 });
 
-// ------------------------------------------------------------------ datos
+// Minimapa: gira con la cámara, así «arriba» es siempre hacia donde miras
+const mini = $("minimapa"), mg = mini.getContext("2d"), MW = 208, MH = 132, dpr = Math.min(2, devicePixelRatio || 1); mini.width = MW * dpr; mini.height = MH * dpr;
+const escalaMini = () => MH * 0.98 / Math.hypot(medidas.w, medidas.d) * 1.25;
+function pintarMini() {
+  leerEsf(); const s = escalaMini(), co = Math.cos(esf.theta), se = Math.sin(esf.theta), est = getComputedStyle(document.documentElement), v = (n) => est.getPropertyValue(n).trim();
+  const P = (x, z) => [MW / 2 + ((x - medidas.cx) * co - z * se) * s, MH / 2 + ((x - medidas.cx) * se + z * co) * s * 0.8];
+  const marco = (cx, cz, w, d) => { mg.beginPath(); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([i, j], n) => mg[n ? "lineTo" : "moveTo"](...P(cx + i * w / 2, cz + j * d / 2))); mg.closePath(); };
+  mg.setTransform(dpr, 0, 0, dpr, 0, 0); mg.clearRect(0, 0, MW, MH); mg.fillStyle = v("--panel2"); mg.strokeStyle = v("--borde"); mg.lineWidth = 1; for (const d of Object.values(sedes)) { marco((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2, d.x1 - d.x0, d.z1 - d.z0); mg.stroke(); }
+  for (const b of bloques) { marco(b.cx, b.cz, b.w, b.d); mg.fill(); mg.stroke(); }
+  for (const a of Object.values(puestos)) { marco(a.x, a.z, 6, 5); mg.fillStyle = a.fase === "falla" ? v("--mal") : a.estado === "trabajando" ? v("--ok") : v("--linea"); mg.fill(); if (a.id === seleccionado) { mg.strokeStyle = v("--texto"); mg.lineWidth = 2; mg.stroke(); } }
+  mg.fillStyle = v("--verde"); mg.beginPath(); mg.arc(...P(0, 0), 4, 0, 7); mg.fill();
+  // Lo que se ve ahora
+  const [tx, ty] = P(controles.target.x, controles.target.z), w = (ancha() ? contenedor.clientWidth - 380 : contenedor.clientWidth) / ppu / camara.zoom * s, h = contenedor.clientHeight / ppu / camara.zoom / Math.max(0.3, Math.cos(esf.phi)) * s * 0.8;
+  mg.strokeStyle = v("--verde"); mg.lineWidth = 1.5; if (w < MW * 0.9) mg.strokeRect(tx - w / 2, ty - h / 2, w, h);
+}
+mini.onclick = (e) => {
+  const r = mini.getBoundingClientRect(), s = escalaMini(), mx = ((e.clientX - r.left) * MW / r.width - MW / 2) / s, my = ((e.clientY - r.top) * MH / r.height - MH / 2) / s / 0.8; leerEsf();
+  const co = Math.cos(esf.theta), se = Math.sin(esf.theta), x = medidas.cx + mx * co + my * se, z = -mx * se + my * co; seguir(false);
+  const a = Object.values(puestos).find((p) => Math.abs(p.x - x) < 4 && Math.abs(p.z - z) < 3.6);
+  if (a) return seleccionar(a.id);
+  if (seleccionado) seleccionar(null, false); modoFoco(false); volar({ x, z, zoom: Math.max(camara.zoom, 1.6) }, 700);
+};
+
+// Clic en una máquina o en EVI
+const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2(); let abajo = null;
+function bajo(e) {
+  // Los nombres dejan pasar el puntero, para poder arrastrar desde encima de ellos; aquí se mira si hay uno debajo
+  const et = Object.values(puestos).find((a) => { if (a.et.fuera || !/viva|sel|sobre/.test(a.et.el.className)) return false; const q = a.et.el.getBoundingClientRect(); return q.width && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom; });
+  if (et) return { agente: et.id };
+  const r = renderer.domElement.getBoundingClientRect(); puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rayo.setFromCamera(puntero, camara); return rayo.intersectObjects(clicables, false)[0]?.object.userData;
+}
+renderer.domElement.addEventListener("pointerdown", (e) => (abajo = [e.clientX, e.clientY]));
+renderer.domElement.addEventListener("pointermove", (e) => { if (e.buttons) return; const u = bajo(e); renderer.domElement.style.cursor = u ? "pointer" : "grab"; pasarSobre(u?.agente ?? null); });
+renderer.domElement.addEventListener("pointerleave", () => pasarSobre(null));
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (e.button || !abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5) return;
+  const u = bajo(e); if (u) { seguir(false); u.orbe ? mostrarEvi() : seleccionar(u.agente); }
+});
+
+// Se dibuja solo lo necesario: fluido al mover la cámara, menos cuadros si todo está en reposo
+let ultimo = 0, reloj = 0, cuadros = 0, viva = false;
+renderer.setAnimationLoop((ahora) => {
+  if (!orbe.nucleo || document.body.classList.contains("vista-mapa")) return;
+  const pasado = ahora - ultimo, cam = vuelo || ahora - toque < 600 || Math.abs(desp - despMeta) > 0.5;
+  if (pasado < (cam ? 12 : viva ? 24 : 45)) return;
+  ultimo = ahora; const dt = Math.min(0.1, pasado / 1000); if (!quieto) reloj += dt;
+  animarVuelo(performance.now()); viva = animarMaquinas(reloj, dt); animarEvi(reloj, dt);
+  if (desp !== despMeta) { desp = Math.abs(desp - despMeta) < 0.5 ? despMeta : lerp(desp, despMeta, Math.min(1, dt * 6)); encuadre(); }
+  if (!vuelo) { const o = controles.target, x = THREE.MathUtils.clamp(o.x, medidas.cx - medidas.w / 2, medidas.cx + medidas.w / 2), z = THREE.MathUtils.clamp(o.z, -medidas.d / 2, medidas.d / 2); camara.position.x += x - o.x; camara.position.z += z - o.z; o.x = x; o.z = z; controles.update(); }
+  leerEsf(); relleno.position.setFromSphericalCoords(60, 1.15, esf.theta - 0.5);
+  cuadros++; renderer.shadowMap.needsUpdate = sombras || (viva && cuadros % 2 === 0); sombras = false;
+  renderer.render(escena, camara); moverRotulos(esf.theta); moverEtiquetas(); if (cuadros % 3 === 0) pintarMini();
+});
+
+// ================================================================== estado de cada agente
+function estadoAgentes() {
+  const r = {};
+  if (!estado) return r;
+  for (const a of agentesTodos()) r[a.id] = { estado: "libre", tareas: [] };
+  for (const t of estado.activas) { const a = r[corto(t.agente)]; if (a) { a.estado = "trabajando"; a.tareas.push(t); } }
+  for (const t of estado.recientes) {
+    const a = r[corto(t.agente)];
+    if (!a || a.estado === "trabajando" || a.ultima) continue;
+    a.ultima = t; a.estado = t.estado === "perdida" ? "perdida" : "termino";
+  }
+  return r;
+}
+const TEXTO_ESTADO = { libre: ["Libre", ""], trabajando: ["Trabajando", "verde"], termino: ["Terminó", "azul"], perdida: ["Perdida", "rojo"] };
+function subtitulo(e) {
+  if (!e) return "en espera";
+  if (e.estado === "trabajando") { const t = e.tareas[0]; return `${t.tarea || "trabajando"} · ${t.proyecto}`; }
+  if (e.ultima) return `${e.estado === "perdida" ? "se perdió" : "terminó"} hace ${hace(estado.ahora - (e.ultima.fin || e.ultima.inicio))} · ${e.ultima.proyecto}`;
+  return "en espera";
+}
+
+// ================================================================== panel
+let tab = "agentes", seleccionado = null;
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
+  tab = b.dataset.tab; document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); pintarTabla();
+}));
+
+function pintarTabla() {
+  const caja = $("tabla"), est = estadoAgentes();
+  if (!area) { caja.innerHTML = '<div class="vacio">Cargando…</div>'; return; }
+  if (tab === "agentes" && !agentesArea().length) {
+    caja.innerHTML = `<div class="vacio">El área ${esc(area.nombre)} aún no tiene agentes. Cuando se definan, se agregan en <code>fabrica/areas.json</code> y aparecen aquí y en la planta.</div>`;
+  } else if (tab === "agentes") {
+    const vivos = area.zonas.map((z) => ({ ...z, agentes: z.agentes.filter((a) => est[a.id]?.estado === "trabajando") })).flatMap((z) => z.agentes);
+    const grupos = [...(vivos.length ? [{ id: "", nombre: "Trabajando ahora", agentes: vivos }] : []), ...area.zonas.map((z) => ({ ...z, agentes: z.agentes.filter((a) => !vivos.includes(a)) })).filter((z) => z.agentes.length)];
+    caja.innerHTML = grupos.map((z) => `<div class="pre" style="color:${css(colorZona(z.id))};padding:10px 6px 2px">${esc(z.nombre)}</div>` +
+      z.agentes.map((a) => {
+        const e = est[a.id], [txt, cls] = TEXTO_ESTADO[e?.estado || "libre"];
+        return `<div class="fila clic ${seleccionado === a.id ? "sel" : ""}" data-agente="${esc(a.id)}">
+          <span class="ico" style="background:${css(colorZona(z.id))}22">${ICONO[a.id] || "🤖"}</span>
+          <div class="txt"><b>${esc(a.id)}</b><small>${esc(subtitulo(e))}</small></div><span class="pill ${cls}">${txt}</span></div>`;
+      }).join("")).join("");
+    caja.querySelectorAll("[data-agente]").forEach((f) => (f.onclick = () => seleccionar(f.dataset.agente)));
+  } else if (tab === "repos") {
+    const repos = estado?.github?.repos || [];
+    caja.innerHTML = repos.map((r) => {
+      if (r.error) return `<div class="fila"><span class="ico">⚠️</span><div class="txt"><b>${esc(r.repo)}</b><small>${esc(r.error)}</small></div></div>`;
+      const ult = r.runs?.[0], ok = ult && ult.status === "completed" && ult.conclusion === "success";
+      return `<div class="fila"><span class="ico" style="background:var(--panel2)">📁</span><div class="txt"><b><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a></b>
+        <small>${r.prs.length} PRs · ${r.issues.length} issues${ult ? ` · ${esc(ult.workflowName)}` : ""}</small></div>
+        <span class="pill ${!ult ? "" : ok ? "verde" : ult.status !== "completed" ? "ambar" : "rojo"}">${!ult ? "sin CI" : ok ? "sano" : ult.status !== "completed" ? "corriendo" : "falló"}</span></div>`;
+    }).join("") || '<div class="vacio">Ningún repo con el topic <code>agent-factory</code>. Márcalo en GitHub para ver aquí sus PRs, issues y workflows.</div>';
+  } else {
+    const todas = [...(estado?.activas || []), ...(estado?.recientes || [])].sort((a, b) => (b.fin || b.inicio) - (a.fin || a.inicio));
+    caja.innerHTML = todas.slice(0, 40).map((t) => {
+      const [txt, cls] = t.estado === "activa" ? ["en curso", "verde"] : t.estado === "perdida" ? ["perdida", "rojo"] : ["terminó", "azul"];
+      return `<div class="fila clic" data-agente="${esc(corto(t.agente))}"><span class="ico" style="background:var(--panel2)">${(t.usuario || "").startsWith("EVI") ? "🟢" : "👤"}</span>
+        <div class="txt"><b>${esc(corto(t.agente))} · ${hora(t.fin || t.inicio)}</b><small>${esc(t.tarea || "sin descripción")}</small>
+        <small>${esc(t.proyecto)} · ${esc(t.usuario)}</small></div><span class="pill ${cls}">${txt}</span></div>`;
+    }).join("") || '<div class="vacio">Sin actividad en la última hora.</div>';
+    caja.querySelectorAll("[data-agente]").forEach((f) => (f.onclick = () => seleccionar(f.dataset.agente)));
+  }
+}
+
+function seleccionar(id, mover = true) {
+  seleccionado = id;
+  delete $("detalle").dataset.evi;
+  const a = agentesArea().find((x) => x.id === id), det = $("detalle");
+  if (!a) {
+    const abierto = det.classList.contains("on"); det.classList.remove("on"); ponerDesp(); marcarElegido();
+    if (mover && abierto && orbe.nucleo) vistaGeneral();
+    pintarTabla(); pintarMapa(); return;
+  }
+  const e = estadoAgentes()[id], [txt, cls] = TEXTO_ESTADO[e?.estado || "libre"];
+  const zona = area.zonas.find((z) => z.agentes.includes(a)), previas = (estado?.recientes || []).filter((t) => corto(t.agente) === id).slice(0, 4);
+  $("detCuerpo").innerHTML = `<div class="pre" style="color:${css(colorZona(zona.id))}">${esc(zona.nombre)}</div>
+    <div style="display:flex;gap:8px;align-items:center"><h3>${ICONO[id] || "🤖"} ${esc(id)}</h3><span class="pill ${cls}">${txt}</span></div>
+    <p>${esc(a.descripcion)}</p>
+    ${e?.estado === "trabajando" ? e.tareas.map((t) => `<p><b style="color:var(--texto)">Haciendo:</b> ${esc(t.tarea || "sin descripción")}<br><b style="color:var(--texto)">Repo:</b> ${esc(t.proyecto || "—")}<br>
+      <b style="color:var(--texto)">Encargó:</b> ${esc(t.usuario || "—")}${t.maquina ? ` · ${esc(t.maquina)}` : ""}<br><b style="color:var(--texto)">Desde:</b> ${hora(t.inicio)} (hace ${hace(estado.ahora - t.inicio)})</p>`).join("") : `<p><b style="color:var(--texto)">Ahora:</b> ${esc(subtitulo(e))}</p>`}
+    ${previas.length ? `<p style="margin-bottom:0"><b style="color:var(--texto)">Última hora:</b></p><ul class="tareas">${previas.map((t) => `<li>${esc(t.tarea || "sin descripción")}<small>${t.estado === "perdida" ? "se perdió" : "terminó"} a las ${hora(t.fin || t.inicio)} · ${esc(t.proyecto)} · ${esc(t.usuario)}</small></li>`).join("")}</ul>` : ""}
+    <p><b style="color:var(--texto)">Modelo:</b> ${esc(a.modelo || "—")} · <b style="color:var(--texto)">Herramientas:</b> ${esc(a.herramientas || "—")}</p>
+    ${a.conexiones.length ? `<p style="margin-bottom:2px"><b style="color:var(--texto)">Se conecta con:</b></p><div class="con">${a.conexiones.map((c) => `<span class="pill">${esc(c)}</span>`).join("")}</div>` : ""}
+    <div class="paso-agente"><button data-pasar="-1" title="Agente anterior (←)">‹ Anterior</button><button data-pasar="1" title="Agente siguiente (→)">Siguiente ›</button></div>`;
+  det.classList.add("on"); ponerDesp(); marcarElegido();
+  const p = puestos[id];
+  if (p && mover && !document.body.classList.contains("vista-mapa")) acercarPuesto(p);
+  pintarTabla(); pintarMapa();
+}
+function marcarElegido() { for (const p of Object.values(puestos)) rotularAgente(p); }
+document.querySelector("#detalle .cerrar").onclick = () => { seguir(false); seleccionar(null); };
+$("detCuerpo").addEventListener("click", (e) => { const b = e.target.closest("[data-pasar]"); if (b) pasar(Number(b.dataset.pasar)); });
+
+function pintarResumen() {
+  if (!estado || !area) return;
+  const todos = estadoAgentes(), total = agentesArea().length;
+  const est = Object.fromEntries(agentesArea().map((a) => [a.id, todos[a.id]]));
+  const trabajando = Object.values(est).filter((e) => e.estado === "trabajando").length;
+  const term = Object.values(est).filter((e) => e.estado === "termino").length, perd = Object.values(est).filter((e) => e.estado === "perdida").length;
+  const deEvi = [...estado.activas, ...estado.recientes].filter((t) => (t.usuario || "").startsWith("EVI"));
+  const repos = (estado.github?.repos || []).filter((r) => !r.error);
+  const prs = repos.reduce((n, r) => n + r.prs.length, 0);
+  const conCi = repos.filter((r) => r.runs?.length), sanos = conCi.filter((r) => r.runs[0].conclusion === "success");
+  $("kTrab").textContent = `${trabajando}/${total}`;
+  $("kTrabSub").textContent = trabajando ? Object.entries(est).filter(([, e]) => e.estado === "trabajando").map(([k]) => k).slice(0, 3).join(", ") : "todas las máquinas en espera";
+  $("kEnc").textContent = deEvi.length;
+  $("kEncSub").textContent = deEvi.some((t) => t.estado === "activa") ? `${deEvi.filter((t) => t.estado === "activa").length} en curso` : "en la última hora";
+  $("kPrs").textContent = repos.length ? prs : "—"; $("kPrsSub").textContent = repos.length ? `en ${repos.length} repos` : "sin repos marcados";
+  $("kCi").textContent = conCi.length ? `${sanos.length}/${conCi.length}` : "—"; $("kCiSub").textContent = conCi.length ? "último run en verde" : "sin datos de GitHub";
+  $("mTrab").textContent = trabajando; $("mTerm").textContent = term; $("mPerd").textContent = perd;
+  $("mRepos").textContent = repos.length ? repos.filter((r) => r.prs.length).length : "—";
+  $("areaEstado").textContent = !total ? "Por definir" : perd ? "Con alertas" : trabajando ? "Trabajando" : "Operativa";
+  $("areaEstado").className = "pill " + (!total ? "" : perd ? "rojo" : "verde");
+  sincronizarMaquinas(todos); dibujarPantalla();
+}
+
+// Seguimiento: el encargo más reciente (del motor si la puerta lo ofrece; si no, de la fábrica)
+const PASOS = [["📨", "Encargo"], ["✅", "Aprobado"], ["⏳", "En cola"], ["🛠️", "Trabajando"], ["📄", "Resultado"]];
+function pintarSeguimiento() {
+  let e = encargos?.[0], meta, n, fallo = false, tiempos = [];
+  if (e) {
+    n = { "en cola": 2, trabajando: 3, listo: 5, error: 4, cancelado: 4 }[e.estado] ?? 1;
+    fallo = ["error", "cancelado"].includes(e.estado);
+    meta = `${e.agente} · ${e.repo} · aprobó ${e.aprobo} — ${e.instruccion.slice(0, 120)}${e.instruccion.length > 120 ? "…" : ""}`;
+    tiempos = [hora(e.creado), hora(e.creado), e.inicio ? hora(e.inicio) : "", e.inicio ? hora(e.inicio) : "", e.fin ? hora(e.fin) : ""];
+  } else {
+    const t = [...(estado?.activas || []), ...(estado?.recientes || [])].filter((x) => (x.usuario || "").startsWith("EVI")).sort((a, b) => b.inicio - a.inicio)[0];
+    if (!t) { $("segMeta").textContent = "Sin encargos de EVI todavía."; $("pasos").innerHTML = PASOS.map(([i, l]) => `<div class="paso"><i>${i}</i>${l}<small>—</small></div>`).join(""); return; }
+    n = t.estado === "activa" ? 3 : t.estado === "perdida" ? 4 : 5; fallo = t.estado === "perdida";
+    meta = `${corto(t.agente)} · ${t.proyecto} · ${t.usuario} — ${t.tarea}`;
+    tiempos = [hora(t.inicio), hora(t.inicio), hora(t.inicio), hora(t.inicio), t.fin ? hora(t.fin) : ""];
+  }
+  $("segMeta").textContent = meta;
+  $("pasos").innerHTML = PASOS.map(([i, l], k) => {
+    const cls = k < n ? "hecho" : k === n ? (fallo ? "fallo" : "actual") : "";
+    const txt = k === 4 && fallo ? (e?.estado === "cancelado" ? "Cancelado" : "Falló") : l;
+    return `<div class="paso ${cls}"><i>${k === 4 && fallo ? "✖" : i}</i>${txt}<small>${k < n || k === n ? tiempos[k] || "" : "—"}</small></div>`;
+  }).join("");
+}
+
+// ================================================================== mapa conceptual
+const svg = $("mapa"), NS = "http://www.w3.org/2000/svg";
+function nodoSvg(g, x, y, w, h, titulo, sub, clase, color, datos) {
+  const n = document.createElementNS(NS, "g");
+  n.setAttribute("class", "nodo " + clase); n.setAttribute("transform", `translate(${x},${y})`);
+  n.innerHTML = `<rect class="caja" width="${w}" height="${h}" rx="10"></rect>
+    <rect width="4" height="${h - 16}" x="0" y="8" rx="2" fill="${color}"></rect>
+    <circle cx="${w - 14}" cy="${h / 2}" r="5" fill="${clase.includes("trabajando") ? "var(--ok)" : clase.includes("perdida") ? "var(--mal)" : clase.includes("termino") ? "var(--azul)" : "#4a5566"}"></circle>
+    <text x="14" y="${sub ? 20 : h / 2 + 4}">${esc(titulo.length > (w - 34) / 7.4 ? titulo.slice(0, Math.floor((w - 34) / 7.4) - 1) + "…" : titulo)}</text><title>${esc(titulo)}</title>${sub ? `<text class="sub" x="14" y="36">${esc(sub.length > (w - 34) / 6.2 ? sub.slice(0, Math.floor((w - 34) / 6.2) - 1) + "…" : sub)}</text>` : ""}`;
+  Object.assign(n.dataset, datos); g.appendChild(n); return n;
+}
+function arista(g, a, b, clase) {
+  const p = document.createElementNS(NS, "path"), dx = Math.max(40, (b.x - a.x) / 2);
+  p.setAttribute("d", `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`);
+  p.setAttribute("class", "arista " + clase); g.appendChild(p); return p;
+}
+
+function pintarMapa() {
+  if (!document.body.classList.contains("vista-mapa") || !area) return;
+  if (!agentesArea().length) {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<text x="${(W - 392) / 2}" y="${H / 2}" text-anchor="middle" fill="#8b95a5" font-size="15">El área ${esc(area.nombre)} aún no tiene agentes.</text>`;
+    return;
+  }
+  const W = Math.max(svg.clientWidth, 900), H = Math.max(svg.clientHeight, 500);
+  const izq = 18, der = 392, arriba = 214, abajo = 186;   // deja libres los paneles flotantes
+  const est = estadoAgentes();
+  const todas = [...(estado?.activas || []), ...(estado?.recientes || [])];
+  // Columnas: origen (EVI y personas) → zonas → repos
+  const origenes = [{ id: "EVI", sub: "recibe los encargos", evi: true }];
+  for (const t of todas) {
+    if ((t.usuario || "").startsWith("EVI")) continue;
+    const id = `${t.usuario} · ${t.maquina}`;
+    if (!origenes.some((o) => o.id === id)) origenes.push({ id, sub: "Claude Code" });
+  }
+  const repos = [...new Set([...todas.map((t) => t.proyecto), ...(estado?.github?.repos || []).filter((r) => !r.error).map((r) => r.repo)].filter(Boolean))].slice(0, 12);
+  const columnas = [{ titulo: "Quién encarga", nodos: origenes.map((o) => ({ ...o, tipo: "origen" })) },
+    ...area.zonas.map((z) => ({ titulo: z.nombre, color: css(colorZona(z.id)), nodos: z.agentes.map((a) => ({ id: a.id, tipo: "agente", a })) })),
+    { titulo: "Repos", nodos: repos.map((r) => ({ id: r, tipo: "repo" })) }];
+  const maxNodos = Math.max(...columnas.map((c) => c.nodos.length)), altoUtil = Math.min(H - arriba - abajo, maxNodos * 62 + 10);
+  const anchoUtil = W - izq - der, colW = anchoUtil / columnas.length, nodoW = Math.min(170, colW - 18), nodoH = 46;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = "";
+  const gFondo = document.createElementNS(NS, "g"), gAristas = document.createElementNS(NS, "g"), gNodos = document.createElementNS(NS, "g");
+  svg.append(gFondo, gAristas, gNodos);
+  const pos = {};
+  columnas.forEach((c, i) => {
+    const x = izq + i * colW + (colW - nodoW) / 2, alto = altoUtil;
+    const paso = Math.min(nodoH + 16, alto / Math.max(1, c.nodos.length));
+    const y0 = arriba + (alto - paso * c.nodos.length) / 2;
+    gFondo.insertAdjacentHTML("beforeend", `<rect class="col-fondo" x="${x - 8}" y="${arriba - 34}" width="${nodoW + 16}" height="${alto + 44}" rx="14"></rect>
+      <text class="col-titulo" x="${x + nodoW / 2}" y="${arriba - 14}" text-anchor="middle" ${c.color ? `style="fill:${c.color}"` : ""}>${esc(c.titulo)}</text>`);
+    c.nodos.forEach((nd, k) => {
+      const y = y0 + k * paso + (paso - nodoH) / 2;
+      let clase = "", sub = "", color = c.color || "#8b95a5";
+      if (nd.tipo === "agente") { const e = est[nd.id]; clase = e?.estado || "libre"; sub = subtitulo(e); }
+      else if (nd.tipo === "origen") { sub = nd.sub; color = nd.evi ? "var(--verde)" : "var(--naranja)"; clase = todas.some((t) => t.estado === "activa" && ((nd.evi && (t.usuario || "").startsWith("EVI")) || `${t.usuario} · ${t.maquina}` === nd.id)) ? "trabajando" : ""; }
+      else { const gh = (estado?.github?.repos || []).find((r) => r.repo === nd.id && !r.error); sub = gh ? `${gh.prs.length} PRs · ${gh.issues.length} issues` : "repositorio"; color = "var(--azul)"; clase = todas.some((t) => t.estado === "activa" && t.proyecto === nd.id) ? "trabajando" : ""; }
+      const g = nodoSvg(gNodos, x, y, nodoW, nodoH, nd.id, sub, clase + (seleccionado === nd.id ? " sel" : ""), color, { id: nd.id, tipo: nd.tipo });
+      pos[nd.tipo + ":" + nd.id] = { x, y, w: nodoW, h: nodoH, g, entrada: { x, y: y + nodoH / 2 }, salida: { x: x + nodoW, y: y + nodoH / 2 } };
+    });
+  });
+  // Conexiones definidas entre agentes (de su definición) y encargos en curso
+  const aristas = [];
+  for (const a of agentesArea()) for (const c of a.conexiones) {
+    const A = pos["agente:" + a.id], B = pos["agente:" + c];
+    if (!A || !B || A === B) continue;
+    const [p1, p2] = A.x < B.x ? [A.salida, B.entrada] : A.x > B.x ? [B.salida, A.entrada] : [A.salida, { x: B.salida.x, y: B.salida.y }];
+    if (A.x === B.x) { // misma columna: curva por el costado
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", `M${A.salida.x},${A.salida.y} C${A.salida.x + 40},${A.salida.y} ${B.salida.x + 40},${B.salida.y} ${B.salida.x},${B.salida.y}`);
+      p.setAttribute("class", "arista"); gAristas.appendChild(p); aristas.push({ el: p, a: a.id, b: c });
+    } else aristas.push({ el: arista(gAristas, p1, p2, ""), a: a.id, b: c });
+  }
+  for (const t of estado?.activas || []) {
+    const ag = pos["agente:" + corto(t.agente)]; if (!ag) continue;
+    const deEvi = (t.usuario || "").startsWith("EVI");
+    const o = pos["origen:" + (deEvi ? "EVI" : `${t.usuario} · ${t.maquina}`)], r = pos["repo:" + t.proyecto];
+    if (o) arista(gAristas, o.salida, ag.entrada, "viva" + (deEvi ? " evi" : ""));
+    if (r) arista(gAristas, ag.salida, r.entrada, "viva");
+  }
+  // Foco: al pasar o elegir un agente se iluminan sus conexiones
+  const foco = (id) => {
+    svg.classList.toggle("foco", !!id);
+    gNodos.querySelectorAll(".nodo").forEach((n) => n.classList.remove("luz"));
+    aristas.forEach((x) => x.el.classList.remove("luz"));
+    if (!id) return;
+    const vecinos = new Set([id]);
+    for (const x of aristas) if (x.a === id || x.b === id) { x.el.classList.add("luz"); vecinos.add(x.a); vecinos.add(x.b); }
+    gNodos.querySelectorAll(".nodo").forEach((n) => { if (vecinos.has(n.dataset.id)) n.classList.add("luz"); });
+  };
+  gNodos.querySelectorAll(".nodo").forEach((n) => {
+    if (n.dataset.tipo !== "agente") return;
+    n.onmouseenter = () => foco(n.dataset.id);
+    n.onmouseleave = () => foco(seleccionado);
+    n.onclick = () => seleccionar(n.dataset.id);
+  });
+  foco(seleccionado);
+}
+
+// ================================================================== tema claro / oscuro
+function temaActual() { return document.documentElement.dataset.tema === "claro" ? "claro" : "oscuro"; }
+function aplicarTema(t) {
+  document.documentElement.dataset.tema = t; localStorage.setItem("fabrica.tema", t);
+  $("tema").textContent = t === "claro" ? "☾" : "☀"; $("tema").title = t === "claro" ? "Cambiar a modo oscuro" : "Cambiar a modo claro";
+  temaEscena(t); pintarMapa();
+}
+$("tema").onclick = () => aplicarTema(temaActual() === "claro" ? "oscuro" : "claro");
+$("tema").textContent = temaActual() === "claro" ? "☾" : "☀";
+
+document.querySelectorAll(".vistas button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".vistas button").forEach((x) => x.classList.toggle("on", x === b));
+  document.body.classList.toggle("vista-mapa", b.dataset.vista === "mapa");
+  ajustar();
+}));
+
+// ================================================================== áreas
+function pintarAreas() {
+  $("areas").innerHTML = catalogo.areas.map((a) => `<button class="chip-area ${a.id === area?.id ? "on" : ""}" data-area="${esc(a.id)}">${esc(a.nombre)}${agentesDe(a).length ? "" : " <small>· sin agentes</small>"}</button>`).join("");
+  $("areas").querySelectorAll("button").forEach((b) => (b.onclick = () => elegirArea(b.dataset.area, true)));
+}
+const agentesDe = (a) => a.zonas.flatMap((z) => z.agentes);
+function elegirArea(id, enfocar = false) {
+  area = catalogo.areas.find((a) => a.id === id) || catalogo.areas[0];
+  $("areaPre").textContent = "ÁREA"; $("areaNombre").textContent = area.nombre;
+  const n = agentesArea().length;
+  $("areaMeta").textContent = n ? `${n} agentes en ${area.zonas.length} zonas · plugin ${area.plugin}` : "Sin agentes todavía · comparte la planta con EVI";
+  history.replaceState(null, "", location.search + "#" + area.id);
+  if (enfocar && sedes[area.id]) encuadrarSede(sedes[area.id]);
+  seleccionado = null; $("detalle").classList.remove("on"); ponerDesp(); marcarElegido();
+  pintarAreas(); pintarResumen(); pintarTabla(); pintarMapa();
+}
+
+// ================================================================== datos
 async function consultar() {
   try {
     const r = await fetch("estado", { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
-    ultimo = await r.json();
-    $("conexion").textContent = `En vivo · ${ultimo.activas.length} trabajando`;
-    $("conexion").classList.remove("caida");
-    pintar();
-  } catch {
-    $("conexion").textContent = "Sin conexión con el servidor";
-    $("conexion").classList.add("caida");
+    estado = await r.json();
+    $("vivo").textContent = `En vivo · ${new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}`;
+    $("vivo").classList.remove("caida");
+  } catch { $("vivo").textContent = "Sin conexión"; $("vivo").classList.add("caida"); }
+  if (motor) {
+    try { const r = await fetch("../encargos/api/encargos", { cache: "no-store" }); if (r.ok) encargos = await r.json(); } catch { /* sin motor */ }
   }
+  pintarResumen(); pintarTabla(); pintarSeguimiento(); pintarMapa();
+  if (seleccionado && $("detalle").classList.contains("on")) seleccionarSilencioso();
 }
-consultar();
-setInterval(consultar, 4000);
+function seleccionarSilencioso() { seleccionar(seleccionado, false); }
 
-// ------------------------------------------------------------------ animación
-function ajustar() {
-  const ancho = contenedor.clientWidth, alto = contenedor.clientHeight;
-  renderer.setSize(ancho, alto); camara.aspect = ancho / alto; camara.updateProjectionMatrix();
+// Seguimiento: si la página llega por la puerta de EVI (admin), lee los encargos del motor. Los encargos se hacen desde el chat.
+async function iniciarMotor() {
+  try {
+    const r = await fetch("../encargos/api/opciones", { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) motor = await r.json();
+  } catch { /* sin puerta: el seguimiento sale de la fábrica */ }
 }
-addEventListener("resize", ajustar); ajustar();
 
-const reloj = new THREE.Clock();
-renderer.setAnimationLoop(() => {
-  const t = reloj.getElapsedTime(), dt = Math.min(reloj.getDelta(), 0.1);
-  for (const g of trabajadores.values()) {
-    if (g.userData.destino) g.position.lerp(g.userData.destino, 0.06);
-    const f = g.userData.fase;
-    g.children[0].position.y = 0.85 + Math.abs(Math.sin(t * 4 + f)) * 0.08; // trabaja
-    g.children[1].position.y = 1.75 + Math.abs(Math.sin(t * 4 + f)) * 0.08;
-    g.rotation.y = Math.sin(t * 1.5 + f) * 0.25;                            // detrás de la mesa, mirándola
-  }
-  const largo = CINTA_X1 - CINTA_X0 - 1;
-  for (const c of cajas.values()) {
-    const x = CINTA_X0 + 0.5 + ((t * 1.2 + c.userData.offset) % largo);
-    c.position.set(x, 0.8, CINTA_Z);
-  }
-  controles.update();
-  renderer.render(escena, camara);
-});
+(async () => {
+  try { catalogo = await (await fetch("catalogo", { cache: "no-store" })).json(); }
+  catch { $("vivo").textContent = "Sin catálogo"; $("vivo").classList.add("caida"); return; }
+  await iniciarMotor();
+  construirCampus();
+  elegirArea(location.hash.slice(1), !!location.hash);
+  if (new URLSearchParams(location.search).get("vista") === "mapa") document.querySelector('[data-vista="mapa"]').click();
+  consultar(); setInterval(consultar, 3000);
+})();
 </script>
 </body>
 </html>
