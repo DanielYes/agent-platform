@@ -24,9 +24,79 @@ en una red local: el servidor, la página 3D y la configuración de cada máquin
   máquina.** Si `FABRICA_URL` no está definida, no hace nada.
 - **Servidor** (`servidor.py`): solo librería estándar de Python 3.10+, sin
   dependencias. Guarda las tareas en SQLite y borra el historial de más de 24 h.
-- **Página** (`index.html`): three.js desde jsDelivr (el navegador necesita internet).
-  Cada agente es una estación; cada tarea activa, un trabajador del color de su
-  máquina. Los PRs abiertos van en la cinta y los issues en pilas por repo.
+- **Página** (`index.html`): three.js 0.170 desde jsDelivr (el navegador necesita internet).
+  Cada agente es una máquina que se enciende cuando trabaja.
+
+La página tiene dos vistas, que se alternan arriba a la derecha:
+
+- **Planta:** una maqueta blanca donde las máquinas en verde están trabajando. EVI tiene una plaza propia y cada
+  agente es una **máquina** según su rol: tanques de prueba (qa), bóveda con radar (seguridad),
+  banda con prensa (cicd), grúa (infraestructura), racks (servidores), imprenta (documentación),
+  entre otras. Un agente nuevo sin máquina propia recibe una turbina genérica; para darle una,
+  agrega su función en `MAQUINAS`.
+  - **Apagada:** blanca y quieta. **Trabajando:** verde y en movimiento. Al terminar da un
+    destello; si la tarea se pierde o el encargo falla, parpadea en rojo. Al empezar una tarea, una
+    luz verde viaja desde EVI hasta la máquina. Si el tech-lead llama a otro agente, la luz es naranja,
+    sale de la máquina del tech-lead y vuelve cuando el agente entrega. Va por un carril propio, al
+    lado y por encima del verde, para que se vean las dos; las flechas marcan hacia dónde va cada una.
+  - **Perímetro:** el marco de cada agente y de la oficina cambia de color (`PERIMETRO`). Verde: libre o en
+    reposo. Amarillo: trabajando, o escribiendo, hablando o leyendo en la oficina. Naranja: agente llamado por
+    el tech-lead, o te toca responder. Violeta: en la oficina, esperando a EVI o a los agentes. Azul: terminó
+    (un minuto en los agentes, `AZUL_DURA`, y vuelve a verde). Rojo: falló, se canceló o se perdió; dura
+    una hora o hasta que el agente vuelva a trabajar.
+  - **Jerarquía:** se lee por tono: la plataforma es el área, las losas más claras son
+    sus zonas y cada agente tiene su base con perímetro. Los nombres de áreas y zonas van en el
+    borde más cercano a quien mira.
+  - **Nombre del agente:** aparece al pasar el puntero, al elegirlo o mientras trabaja.
+  - **Moverse:** arrastrar desplaza, la rueda acerca y el clic derecho (o `Q` y `E`) gira los 360°.
+  - **Enfocar:** un clic en la máquina, en su nombre, en la lista o en el minimapa acerca la cámara
+    y abre su ficha. Con una máquina enfocada, arrastrar gira alrededor de ella. `←` y `→` pasan de
+    un agente a otro, primero los que trabajan; `Esc` vuelve a la vista general.
+  - **Oficina de quien encarga:** junto a la plaza de EVI, la persona con sesión en el chat trabaja en su
+    escritorio. Teclea cuando escribes, habla cuando usas la voz, espera mientras EVI piensa, lee la
+    respuesta, toma café mientras trabajan los agentes, levanta la mano si hay algo por aprobar o
+    responder, y celebra o se preocupa cuando termina un encargo. Tras 90 s sin actividad descansa.
+    Al pasar el puntero saluda y aparece su nombre; con un clic, abre su ficha con lo que está pendiente. El chat avisa por
+    `BroadcastChannel` (mismo navegador y dirección) y solo manda el estado y el nombre, nunca el texto.
+    Las poses están en `poseDe` y los rasgos en `construirOficina`; `?persona=<estado>` fuerza una pose
+    (`escribe`, `habla`, `espera`, `agentes`, `lee`, `aprobar`, `celebra`, `falla`, `inactivo`,
+    `descanso`, `saludo`).
+  - **Capi, el capibara:** pasea solo por toda la planta con una mandarina en la cabeza. Corre, olfatea,
+    se revuelca, persigue su cola, duerme, se sienta a ver al agente que trabaja y brinca cuando uno
+    termina. Al pasar el puntero saluda y con un clic se deja consentir. Rodea los obstáculos con un
+    mapa que `mapearPaso` saca de la maqueta al construirla, así que respeta las áreas y máquinas
+    nuevas. `?capi=<modo>` fuerza una pose (los modos están en `CAPI_TEXTO`).
+  - **Seguir la actividad:** la cámara va sola a la máquina que se enciende.
+  - La **pantalla gigante** muestra los datos de `/estado`. Un área sin agentes se dibuja con
+    edificios apagados.
+- **Modo claro u oscuro** (botón ☀/☾, se guarda en el navegador; `?tema=claro` lo fuerza).
+  three.js 0.170 llega desde jsDelivr.
+- **Mapa** (`?vista=mapa`): un lienzo con tarjetas conectadas, al estilo de n8n. Se arrastra, la rueda
+  acerca y «Ver todo» lo ajusta. Tiene dos modos, que se recuerdan en el navegador:
+  - **Flujo del encargo:** quién lo pidió, EVI, el tech-lead, cada agente que llamó y el resultado. Los
+    agentes que trabajaron a la vez van en la misma columna (`tandas`). Muestra el turno actual del encargo
+    más reciente, o el que elijas en la lista; un clic en una tarjeta abre su detalle.
+  - **Todos los agentes** (`&mapa=todos`): un organigrama de arriba abajo: las personas, EVI, el tech-lead
+    (con los de su misma zona al lado), las demás zonas con sus agentes y, abajo, una carpeta por proyecto con sus repos. La línea al repo sale
+    del agente que trabaja en él; del tech-lead, solo si no llamó a nadie. Los repos vienen del motor de
+    encargos (`proyectos` en `/api/opciones`); sin él, solo se ven los que tienen actividad. Las líneas van por
+    pasillos libres (`ruta`), nunca debajo de una tarjeta. Siempre se ve de quién recibe trabajo cada agente (el tech-lead y los de su zona, de EVI; los demás, del tech-lead) y, animado, el trabajo en curso. Las conexiones entre
+    agentes, que salen de la definición de cada uno, aparecen al pasar el puntero o elegir uno.
+
+Las áreas se definen en `areas.json`: nombre, carpeta de agentes y nombre de cada zona. Un área
+sin `agentes` se dibuja con edificios apagados. El servidor arma el catálogo (`GET /catalogo`)
+desde ese archivo y desde la cabecera de cada agente.
+
+La ficha de cada agente tiene tres pestañas: **Ficha**, **Hablar** (conversación directa, con o sin
+repositorio) y **Reportes** (sus respuestas y lo que le entregó al tech-lead). Hablar y Reportes usan
+el motor de encargos de EVI (`evi/encargos/motor.py`), así que solo funcionan si la página llega por la
+puerta de EVI, con una cuenta de administrador. Abierta directo en el puerto 8787, la fábrica sigue
+siendo solo una vista.
+
+El **encargo en curso** sale a la izquierda: una burbuja 📦 que se desenrolla sola con sus pasos y se
+recoge al terminar. El detalle de cada paso sale al pasar el cursor; con varios encargos, ‹ › cambia de
+uno a otro. Los agentes que llama el tech-lead salen debajo de «Trabajando». Sin nada en curso, al tocarla muestra el último. El botón **📦 Encargos** abre todos
+(en cola, trabajando, los que esperan respuesta y los terminados) con el resultado de cada uno.
 
 Una tarea sin evento de fin durante 30 minutos (sesión cerrada, equipo apagado) pasa a
 `perdida` y sale de la planta.

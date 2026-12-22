@@ -1,0 +1,22 @@
+{
+  "areas": [
+    {
+      "id": "innovacion-desarrollo",
+      "nombre": "Innovación y Desarrollo",
+      "plugin": "agent-platform",
+      "agentes": "../agents",
+      "zonas": {
+        "00-orquestador": "Orquestación",
+        "01-planificacion": "Planificación",
+        "02-construccion": "Construcción",
+        "03-validacion": "Validación",
+        "04-operacion": "Operación"
+      }
+    },
+    {
+      "id": "contabilidad",
+      "nombre": "Contabilidad",
+      "zonas": {}
+    }
+  ]
+}
