@@ -9,12 +9,12 @@
   /* Paleta de EVI (la misma del chat y del cerebro) */
   :root {
     --fondo: #0f1115; --panel: #161a21; --panel2: #1c212a; --borde: #2a313c; --texto: #e6e9ef; --suave: #8b95a5;
-    --verde: #2f9e44; --ok: #3fb950; --aviso: #d29922; --mal: #f85149; --naranja: #ff922b; --cian: #7df9ff; --azul: #74c0fc;
+    --verde: #2f9e44; --ok: #3fb950; --aviso: #d29922; --mal: #f85149; --naranja: #ff922b; --cian: #7df9ff; --azul: #74c0fc; --trabaja: #f5c211;
     --tarjeta: rgba(22,26,33,.94); --et: rgba(22,26,33,.92); --et-zona: #0b0d11; --sombra: rgba(0,0,0,.35); --linea: #3a4352; --chip-on: #b2f2bb;
   }
   :root[data-tema="claro"] {
     --fondo: #eef2f7; --panel: #ffffff; --panel2: #eef2f7; --borde: #d5dbe3; --texto: #16231b; --suave: #56655c; --verde: #1f7a3a;
-    --ok: #1f7a3a; --aviso: #8a5a00; --mal: #d63b33; --cian: #0b7285; --azul: #1c7ed6;
+    --ok: #1f7a3a; --aviso: #8a5a00; --mal: #d63b33; --cian: #0b7285; --azul: #1c7ed6; --trabaja: #dba400;
     --tarjeta: rgba(255,255,255,.93); --et: rgba(255,255,255,.95); --et-zona: #ffffff; --sombra: rgba(30,45,70,.14); --linea: #b5c0cd; --chip-on: #2b8a3e;
   }
   #tema { width: 36px; height: 34px; border-radius: 9px; border: 1px solid var(--borde); background: var(--panel2); font-size: 16px; }
@@ -54,6 +54,7 @@
   .et.area { color: var(--texto); font-weight: 600; font-size: 15px; }
   .et.agente::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--suave); margin-right: 6px; vertical-align: 1px; }
   .et.agente.trabajando { border-color: var(--ok); } .et.agente.trabajando::before { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .et.agente.llamado { border-color: var(--naranja); } .et.agente.llamado.trabajando::before { background: var(--naranja); box-shadow: 0 0 6px var(--naranja); }
   .et.agente.termino::before { background: var(--azul); } .et.agente.perdida::before { background: var(--mal); }
   .et.agente { transition: opacity .2s; } .et.agente:not(.viva, .sel, .sobre) { opacity: 0 !important; visibility: hidden; } .et.agente.libre { color: var(--suave); } .et.agente.sobre, .et.agente.sel { border-color: var(--verde); color: var(--texto); }
   #etiquetas.foco .et:not(.sel, .sobre) { opacity: .3; }
@@ -65,8 +66,27 @@
   button:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
   body.vista-mapa :is(#nav, #foco) { display: none; }
   .tareas { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; } .tareas li { padding: 5px 0; border-top: 1px solid var(--borde); } .tareas small { display: block; color: var(--suave); }
+  /* Ficha del agente: pestañas, conversación y reportes */
+  @media (min-width: 901px) { #detalle.ancho { width: 460px; max-height: calc(100% - 32px); } main:has(#detalle.on.ancho) #nav { display: none; } }  /* el minimapa deja su espacio */
+  #detTabs { display: flex; gap: 4px; margin: 10px 0 8px; } #detTabs[hidden] { display: none; }
+  #detTabs button { flex: 1; border: 1px solid var(--borde); background: transparent; color: var(--suave); border-radius: 8px; padding: 6px 4px; font-size: 12.5px; }
+  #detTabs button[aria-selected="true"] { background: var(--panel2); color: var(--texto); border-color: var(--ok); }
+  #hablar textarea, #hablar select { width: 100%; box-sizing: border-box; background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; }
+  #hablar label { display: block; margin: 8px 0 4px; font-size: 12px; color: var(--suave); } #hablar textarea { resize: vertical; }
+  #hablar .botones { display: flex; gap: 6px; margin-top: 8px; } #hablar .botones button { border: 1px solid var(--borde); background: var(--panel2); color: var(--texto); border-radius: 8px; padding: 7px 12px; font-size: 12.5px; }
+  #hablar .botones .principal { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 600; } #hablar button:disabled { opacity: .5; }
+  .charla { max-height: 38vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .charla > * { flex: none; }
+  .permiso { border: 1px solid var(--naranja); border-radius: 10px; padding: 10px; margin: 8px 0; font-size: 13px; } .permiso pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; margin: 8px 0; font-size: 12px; }
+  .charla .yo { align-self: flex-end; max-width: 88%; background: var(--panel2); border-radius: 10px; padding: 7px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .charla .paso-h { color: var(--suave); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  .texto-md { color: var(--texto); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; } #detalle .texto-md p { color: inherit; font-size: inherit; margin: 6px 0; }
+  .texto-md h4 { margin: 10px 0 4px; font-size: 13.5px; } .texto-md ul { margin: 4px 0; padding-left: 18px; } .texto-md pre { background: var(--panel2); border-radius: 8px; padding: 8px; overflow-x: auto; font-size: 11.5px; } .texto-md code { background: var(--panel2); border-radius: 4px; padding: 0 4px; font-size: 12px; } .texto-md pre code { padding: 0; }
+  #reportes details { border-top: 1px solid var(--borde); padding: 8px 0; } #reportes summary { cursor: pointer; font-size: 13px; overflow-wrap: anywhere; } #reportes small { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
   .paso-agente { display: flex; gap: 6px; margin-top: 12px; } .paso-agente button { flex: 1; border: 1px solid var(--borde); background: var(--panel2); border-radius: 8px; padding: 5px; font-size: 12.5px; }
   .et.recepcion { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .et.persona.avisa { background: #c2570c; border-color: #c2570c; color: #fff; } .et.persona { z-index: 1; transition: opacity .2s; } .et.persona:not(.sobre) { opacity: 0 !important; visibility: hidden; }
+  .et.capi { z-index: 2; background: #8a5a2b; border-color: #8a5a2b; color: #fff; transition: opacity .2s; } .et.capi:not(.on) { opacity: 0 !important; }
 
   .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; box-shadow: 0 6px 24px var(--sombra); backdrop-filter: blur(6px); }
   #kpis { position: absolute; left: 18px; top: 16px; display: flex; gap: 12px; z-index: 2; }
@@ -96,19 +116,57 @@
   .fila .txt small { display: block; color: var(--suave); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vacio { color: var(--suave); font-style: italic; padding: 12px 6px; font-size: 13px; }
 
-  #seguimiento { position: absolute; left: 18px; bottom: 16px; width: min(620px, calc(100% - 666px)); padding: 14px 18px; z-index: 2; }
-  #seguimiento h3 { margin: 0 0 2px; font-size: 14px; } #seguimiento .meta { color: var(--suave); font-size: 12px; min-height: 16px; }
-  .pasos { display: flex; align-items: flex-start; margin-top: 12px; }
-  .paso { flex: 1; text-align: center; position: relative; font-size: 12px; color: var(--suave); }
-  .paso::before { content: ""; position: absolute; top: 14px; left: -50%; right: 50%; height: 2px; background: var(--borde); }
-  .paso:first-child::before { display: none; }
-  .paso i { position: relative; display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 4px; border-radius: 50%;
+  /* Encargo en curso: una burbuja que se desenrolla hacia abajo con los pasos. El detalle sale al pasar el cursor */
+  #seguimiento { position: absolute; left: 18px; top: 118px; width: 48px; max-height: calc(100% - 134px); overflow: hidden auto; scrollbar-width: none; border-radius: 24px; z-index: 2; transition: width .28s ease, border-radius .28s ease; }
+  #seguimiento.abierto { width: 166px; border-radius: 18px; }
+  #segBurbuja { display: flex; align-items: center; gap: 8px; width: 100%; height: 46px; padding: 0 4px; border: 0; background: none; text-align: left; border-radius: inherit; }
+  #segBurbuja i { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-style: normal; font-size: 18px; background: var(--panel2); transition: background .2s; } #segBurbuja:hover i { background: rgba(47,158,68,.22); }
+  #segBurbuja i[data-n]::after { content: attr(data-n); position: absolute; right: -2px; top: -2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--verde); color: #fff; font: 600 10.5px/16px system-ui, sans-serif; text-align: center; }
+  #segNombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; opacity: 0; transition: opacity .2s; } .abierto #segNombre { opacity: 1; }
+  .seg-cuerpo { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .45s cubic-bezier(.2,.8,.3,1), visibility .45s; } .abierto .seg-cuerpo { grid-template-rows: 1fr; visibility: visible; }
+  .seg-cuerpo > div { min-height: 0; overflow: hidden; width: 164px; padding: 0 8px; }
+  #segVarios { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 4px; font-size: 12px; color: var(--suave); } #segVarios[hidden] { display: none; }
+  #segVarios button { width: 26px; height: 24px; border: 1px solid var(--borde); background: var(--panel2); border-radius: 7px; line-height: 1; }
+  #segPasos { margin: 4px 0 10px; } #segPasos .paso { min-height: 44px; opacity: 0; translate: 0 -12px; transition: opacity .3s, translate .3s; cursor: pointer; } #segPasos .paso:last-child { min-height: 32px; }
+  .abierto #segPasos .paso { opacity: 1; translate: 0 0; transition-delay: calc(.1s + var(--n) * .09s); }
+  #segPasos .paso button { display: flex; gap: 10px; align-items: flex-start; align-self: flex-start; width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: 15px; font-weight: inherit; } #segPasos .paso button > span { padding-top: 5px; } #segPasos .paso.actual { font-weight: 600; } #segPasos .paso button:hover i { border-color: var(--texto); }
+  #segPasos .miembro { --ic: 22px; min-height: 32px; padding-left: 20px; font-size: 12.5px; } #segPasos .miembro::before { left: 14px; top: -4px; bottom: -4px; background: var(--verde); } #segPasos .miembro::after { content: ""; position: absolute; left: 15px; top: 10px; width: 8px; height: 2px; background: var(--naranja); }
+  #segPasos .miembro button { gap: 7px; align-items: center; } #segPasos .miembro button > span { padding: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #segPasos .miembro i { width: 22px; height: 22px; font-size: 11px; border-color: var(--naranja); background: var(--panel2); }
+  #segPasos .miembro em { margin-left: auto; padding-right: 4px; font-style: normal; font-weight: 700; } #segPasos .miembro em::before { content: "✓"; color: var(--ok); } #segPasos .miembro.mal em::before { content: "✖"; color: var(--mal); }
+  #segPasos .miembro.activo { color: var(--texto); font-weight: 600; } #segPasos .miembro.activo em { width: 8px; height: 8px; padding: 0; margin-right: 5px; border-radius: 50%; background: var(--naranja); animation: titila 1.2s ease-in-out infinite; } #segPasos .miembro.activo em::before { content: none; } @keyframes titila { 50% { opacity: .25; } }
+  .integrante { border: 1px solid var(--borde); border-left: 3px solid var(--naranja); border-radius: 8px; margin-top: 8px; padding: 8px 11px; font-size: 13px; } .integrante summary { cursor: pointer; } .integrante small { display: block; margin-top: 2px; color: var(--suave); }
+  #segDetalle { position: absolute; z-index: 4; width: 250px; padding: 10px 13px; font-size: 12.5px; pointer-events: none; animation: asomar .14s ease-out; } #segDetalle[hidden] { display: none; }
+  #segDetalle b { display: block; font-size: 13px; } #segDetalle p { margin: 4px 0 0; color: var(--suave); overflow-wrap: anywhere; } #segDetalle p.txt { color: var(--texto); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  @keyframes asomar { from { opacity: 0; translate: -6px 0; } }
+  @media (prefers-reduced-motion: reduce) { #seguimiento, .seg-cuerpo, #segNombre, #segPasos .paso, #segDetalle, #segPasos .miembro.activo em { transition: none !important; animation: none !important; } }
+  .pasos { margin: 14px 0 0; padding: 0; list-style: none; }
+  .paso { position: relative; display: flex; gap: 10px; min-height: 50px; font-size: 13px; color: var(--suave); } .paso:last-child { min-height: 32px; }
+  .paso:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--borde); }
+  .paso.hecho:not(:last-child)::before { background: var(--verde); }
+  .paso i { position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
     background: var(--panel2); border: 1px solid var(--borde); font-style: normal; font-size: 14px; }
-  .paso.hecho { color: var(--texto); } .paso.hecho i { border-color: var(--verde); background: rgba(47,158,68,.18); }
-  .paso.hecho::before { background: var(--verde); }
-  .paso.actual i { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(63,185,80,.18); animation: latido 1.4s infinite; }
+  .paso div { padding-top: 5px; min-width: 0; line-height: 1.3; }
+  .paso.hecho, .paso.actual, .paso.fallo { color: var(--texto); } .paso.hecho i { border-color: var(--verde); background: rgba(47,158,68,.18); }
+  .paso.actual div { font-weight: 600; } .paso.actual i { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(63,185,80,.18); animation: latido 1.4s infinite; }
   .paso.fallo i { border-color: var(--mal); background: rgba(248,81,73,.15); }
-  .paso small { display: block; font-size: 11px; color: var(--suave); }
+  .paso small { display: block; font-size: 11.5px; font-weight: 400; color: var(--suave); }
+  .botonera { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .botonera:empty { display: none; }
+  .botonera button, #verEncargos { border: 1px solid var(--borde); background: var(--panel2); border-radius: 8px; padding: 6px 11px; font-size: 12.5px; } .botonera button:hover, #verEncargos:hover { border-color: var(--verde); }
+  .botonera .principal { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 600; } #verEncargos { white-space: nowrap; padding: 7px 12px; }
+
+  /* Todos los encargos: lista y resultado */
+  #dlgEncargos { width: min(980px, 94vw); height: min(680px, 88vh); padding: 0; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; box-shadow: 0 20px 60px var(--sombra); overflow: hidden; }
+  #dlgEncargos[open] { display: flex; flex-direction: column; } #dlgEncargos::backdrop { background: rgba(0,0,0,.5); }
+  #dlgEncargos > header { position: static; flex: none; height: auto; padding: 12px 18px; background: none; } #dlgEncargos h2 { margin: 0; font-size: 16px; flex: 1; }
+  #dlgEncargos > header button { background: none; border: 0; color: var(--suave); font-size: 20px; line-height: 1; }
+  .dlg-cuerpo { flex: 1; min-height: 0; display: flex; } #encLista { width: 320px; flex: none; overflow-y: auto; padding: 4px 8px 12px; border-right: 1px solid var(--borde); }
+  #encLista h4 { margin: 12px 8px 4px; font-size: 11.5px; color: var(--suave); }
+  #encLista button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px; font-size: 13px; } #encLista button:hover { background: var(--panel2); } #encLista button[aria-current="true"] { background: var(--panel2); box-shadow: inset 3px 0 0 var(--verde); }
+  #encLista b, #encLista small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #encLista small { color: var(--suave); font-size: 12px; }
+  #encDetalle { flex: 1; min-width: 0; overflow-y: auto; padding: 16px 20px 24px; } #encDetalle h3 { margin: 0 0 2px; font-size: 16px; } #encDetalle h4.sec { margin: 18px 0 6px; font-size: 12.5px; color: var(--suave); }
+  #encDetalle .meta { color: var(--suave); font-size: 12.5px; overflow-wrap: anywhere; } #encDetalle .pedido { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: var(--panel2); border-radius: 10px; padding: 9px 12px; max-height: 180px; overflow-y: auto; }
+  #encDetalle details { margin-top: 18px; } #encDetalle summary { cursor: pointer; font-size: 12.5px; color: var(--suave); } #encDetalle .charla { max-height: none; margin-top: 10px; }
+  @media (max-width: 700px) { .dlg-cuerpo { flex-direction: column; } #encLista { width: auto; max-height: 38%; border-right: 0; border-bottom: 1px solid var(--borde); } }
   @keyframes latido { 50% { box-shadow: 0 0 0 7px rgba(63,185,80,.05); } }
 
   #detalle { position: absolute; right: 392px; top: 16px; width: 320px; padding: 14px 16px; z-index: 3; display: none; }
@@ -117,33 +175,48 @@
   #detalle .cerrar { position: absolute; right: 10px; top: 8px; background: transparent; border: 0; color: var(--suave); font-size: 18px; }
   #detalle .con { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 
-  /* Mapa conceptual */
-  #mapa .col-titulo { fill: var(--suave); font: 700 11px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-  #mapa .col-fondo { fill: rgba(28,33,42,.45); stroke: var(--borde); }
-  :root[data-tema="claro"] #mapa .col-fondo { fill: rgba(214,222,232,.5); }
-  :root[data-tema="claro"] #mapa .col-titulo { filter: brightness(.62) saturate(1.3); }
-  #mapa .nodo rect.caja { fill: var(--panel); stroke: var(--borde); stroke-width: 1.2; }
-  #mapa .nodo { cursor: pointer; transition: opacity .2s; }
-  #mapa .nodo text { fill: var(--texto); font: 600 12.5px system-ui, sans-serif; }
-  #mapa .nodo text.sub { fill: var(--suave); font: 400 11px system-ui, sans-serif; }
-  #mapa .nodo.trabajando rect.caja { stroke: var(--ok); stroke-width: 1.8; filter: drop-shadow(0 0 6px rgba(63,185,80,.45)); }
-  #mapa .nodo.perdida rect.caja { stroke: var(--mal); }
-  #mapa .nodo.sel rect.caja { stroke: var(--cian); stroke-width: 2; }
-  #mapa .arista { fill: none; stroke: var(--linea); stroke-width: 1.2; opacity: .35; transition: opacity .2s, stroke .2s; }
-  #mapa .arista.luz { opacity: .95; stroke: var(--cian); }
-  #mapa .arista.viva { stroke: var(--ok); stroke-width: 2.2; opacity: 1; stroke-dasharray: 7 6; animation: flujo .8s linear infinite; }
-  #mapa .arista.viva.evi { stroke: var(--verde); }
-  #mapa.foco .nodo:not(.luz) { opacity: .28; } #mapa.foco .arista:not(.luz):not(.viva) { opacity: .06; }
+  /* Mapa: lienzo con tarjetas y conexiones */
+  #mapa { overflow: hidden; cursor: grab; touch-action: none; background-image: radial-gradient(var(--linea) 1px, transparent 1.2px); } #mapa.arrastra { cursor: grabbing; }
+  #mapaLienzo { position: absolute; left: 0; top: 0; transform-origin: 0 0; } #mapaHilos { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+  #mapaGrupos div { position: absolute; border: 1px solid var(--borde); border-radius: 14px; background: color-mix(in srgb, var(--panel2) 60%, transparent); padding: 7px 28px; font-size: 12px; font-weight: 600; color: var(--suave); white-space: nowrap; }
+  .nodo { --tono: var(--linea); position: absolute; display: flex; flex-direction: column; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1.5px solid var(--tono); color: var(--texto); box-shadow: 0 3px 12px var(--sombra); transition: opacity .2s, border-color .3s; }
+  .nodo:hover { box-shadow: 0 6px 20px var(--sombra); } .nodo.sel { outline: 2px solid var(--verde); outline-offset: 3px; }
+  .nodo::before, .nodo::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -6.5px; border-radius: 50%; background: var(--panel); border: 2px solid var(--tono); } .nodo::before { left: -7.5px; } .nodo::after { right: -7.5px; }
+  .nodo.sin-entrada::before, .nodo.sin-salida::after { display: none; }
+  .nodo .cab { display: flex; align-items: center; gap: 9px; width: 100%; } .nodo .cab > span { flex: 1; min-width: 0; }
+  .nodo i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--panel2); font-style: normal; font-size: 17px; }
+  .nodo b, .nodo small, .nodo .pie { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nodo b { font-size: 13.5px; line-height: 1.3; } .nodo small { font-size: 12px; color: var(--suave); }
+  .nodo .txt { margin-top: 7px; font-size: 12px; line-height: 1.35; color: var(--suave); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } .nodo .pie { margin-top: auto; font-size: 11.5px; color: var(--suave); }
+  .nodo.chica { padding: 9px 10px; } .nodo.chica i { width: 32px; height: 32px; }
+  .marca-n { flex: none; align-self: flex-start; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--tono); color: #fff; font: 700 11px/1 system-ui, sans-serif; }
+  .nodo.baja { padding: 5px 8px; } .nodo.baja i { width: 25px; height: 25px; font-size: 13px; } .nodo.baja b { font-size: 12.5px; } .nodo.baja small:empty { display: none; } .nodo.baja small { font-size: 10px; line-height: 1; } .nodo.baja .marca-n { width: 16px; height: 16px; }
+  .nodo.hecho { --tono: var(--ok); } .nodo.listo { --tono: var(--azul); } .nodo.fallo { --tono: var(--mal); } .nodo.turno { --tono: #e8640c; } .nodo.cola, .nodo.activo { --tono: var(--trabaja); } .nodo.llamado { --tono: var(--naranja); }
+  .nodo.cola .marca-n { background: none; } .nodo.activo { box-shadow: 0 0 0 4px color-mix(in srgb, var(--trabaja) 22%, transparent), 0 3px 12px var(--sombra); } .nodo.llamado { box-shadow: 0 0 0 4px color-mix(in srgb, var(--naranja) 22%, transparent), 0 3px 12px var(--sombra); }
+  .nodo:is(.activo, .llamado) .marca-n { background: none; border: 2.5px solid color-mix(in srgb, var(--tono) 30%, transparent); border-top-color: var(--tono); animation: gira 1s linear infinite; }
+  .nodo.pendiente { border-style: dashed; box-shadow: none; } .nodo.pendiente .cab { opacity: .6; }
+  .hilo { --tono: var(--linea); transition: opacity .2s; } .hilo path { fill: none; stroke: var(--tono); stroke-width: 2.2; } .hilo .punta { fill: var(--tono); stroke: none; } .hilo circle { fill: var(--tono); stroke: var(--panel); stroke-width: 1.5; }
+  .hilo.hecho { --tono: var(--ok); } .hilo.fallo { --tono: var(--mal); } .hilo.turno { --tono: #e8640c; } .hilo.activo { --tono: var(--trabaja); } .hilo.evi { --tono: var(--ok); } .hilo.llamado { --tono: var(--naranja); }
+  .hilo:is(.activo, .evi, .llamado) path:not(.punta) { stroke-dasharray: 7 6; animation: flujo .8s linear infinite; } .hilo.pendiente path:not(.punta) { stroke-dasharray: 4 6; }
+  .hilo.jer path { stroke-width: 1.8; } .hilo.def { opacity: 0; } .hilo:is(.def, .jer).luz { opacity: 1; --tono: var(--cian); } #mapa.foco .nodo:not(.luz) { opacity: .35; }
+  .nodo.vertical::before, .nodo.vertical::after { left: 50%; right: auto; top: auto; margin: 0 0 0 -5px; } .nodo.vertical::before { top: -7.5px; } .nodo.arriba::before { left: 50%; top: -7.5px; margin: 0 0 0 -5px; } .nodo.vertical::after { bottom: -7.5px; }
+  #mapaBarra { position: absolute; left: 18px; top: 122px; z-index: 2; display: none; gap: 8px; padding: 6px; max-width: calc(100% - 428px); } body.vista-mapa #mapaBarra { display: flex; }
+  body.vista-mapa:not(.mapa-flujo) #mapaBarra { margin-left: 64px; } body.vista-mapa:not(.mapa-flujo) main:has(#seguimiento.abierto) #mapaBarra { margin-left: 182px; } body.mapa-flujo.vista-mapa :is(#seguimiento, #segDetalle, #leyenda, #lado) { display: none; } body.mapa-flujo #mapaVacio { right: 0; } body:not(.mapa-flujo) #mapaEnc { display: none; }
+  #mapaModos { display: flex; flex: none; } #mapaModos button { border: 0; background: none; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; color: var(--suave); white-space: nowrap; } #mapaModos button[aria-pressed="true"] { background: var(--verde); color: #fff; }
+  #mapaEnc { min-width: 0; width: 340px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel2); color: var(--texto); font: inherit; font-size: 12.5px; padding: 5px 8px; text-overflow: ellipsis; }
+  #mapaZoom { position: absolute; left: 18px; bottom: 16px; z-index: 2; display: none; gap: 4px; padding: 6px; } body.vista-mapa #mapaZoom { display: flex; } #mapaZoom button { min-width: 30px; height: 30px; border: 1px solid var(--borde); background: var(--panel2); border-radius: 8px; font-size: 13px; } #mapaZoom button:hover { border-color: var(--verde); }
+  #mapaVacio { position: absolute; left: 0; right: 380px; top: 46%; text-align: center; pointer-events: none; } #mapaVacio b { font-size: 16px; } #mapaVacio p { margin: 6px 0; color: var(--suave); }
+  @media (max-width: 900px) { #mapaBarra { max-width: calc(100% - 36px); } #mapaVacio { right: 0; } #leyenda { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .hilo path, .marca-n { animation: none !important; } }
+  @keyframes gira { to { transform: rotate(1turn); } }
   @keyframes flujo { to { stroke-dashoffset: -13; } }
-  #leyenda { position: absolute; left: 18px; top: 122px; display: none; gap: 14px; font-size: 12px; color: var(--suave); z-index: 2; padding: 8px 14px; }
+  #leyenda { position: absolute; left: 190px; bottom: 16px; display: none; gap: 14px; font-size: 12px; color: var(--suave); z-index: 2; padding: 8px 14px; }
   body.vista-mapa #leyenda { display: flex; }
   #leyenda span::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 2px solid; margin-right: 6px; vertical-align: 3px; }
-  #leyenda .l1::before { border-color: var(--linea); } #leyenda .l2::before { border-color: var(--ok); border-top-style: dashed; } #leyenda .l3::before { border-color: var(--cian); }
+  #leyenda .l1::before { border-color: var(--linea); } #leyenda .l2::before { border-color: var(--ok); border-top-style: dashed; } #leyenda .l3::before { border-color: var(--cian); } #leyenda .l4::before { border-color: var(--naranja); border-top-style: dashed; }
 
 
   @media (max-width: 1250px) { #kpis .kpi:nth-child(n+3) { display: none; } }
-  @media (max-width: 1150px) { #seguimiento { display: none; } }
-  @media (max-width: 900px) { #nav { right: 16px; } #lado { display: none; } #seguimiento { width: calc(100% - 36px); } #kpis .kpi:nth-child(n+2) { display: none; } #detalle { right: 16px; left: 16px; width: auto; max-height: 46vh; overflow-y: auto; top: auto; bottom: 16px; z-index: 4; } #seguimiento { display: none; } header { overflow-x: auto; } }
+  @media (max-width: 900px) { #detalle.ancho { max-height: 64vh; } #nav { right: 16px; } #lado { display: none; } #kpis .kpi:nth-child(n+2) { display: none; } #detalle { right: 16px; left: 16px; width: auto; max-height: 46vh; overflow-y: auto; top: auto; bottom: 16px; z-index: 4; } main:has(#detalle.on) #seguimiento { display: none; } body > header { overflow-x: auto; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -158,9 +231,10 @@
   <nav id="areas" aria-label="Áreas"></nav>
   <div class="espacio"></div>
   <span id="vivo">Conectando…</span>
+  <button id="verEncargos" title="Encargos en cola, en curso y terminados, con su resultado">📦 Encargos</button>
   <div class="vistas" role="tablist">
     <button class="on" data-vista="planta" title="Planta 3D">Planta</button>
-    <button data-vista="mapa" title="Mapa conceptual: estado y conexiones de cada agente">Mapa</button>
+    <button data-vista="mapa" title="El flujo de cada encargo, o todos los agentes, en tarjetas conectadas">Mapa</button>
   </div>
   <button id="tema" title="Cambiar a modo claro">☀</button>
 </header>
@@ -169,7 +243,9 @@
   <div id="escena"></div>
   <div id="foco"></div>
   <div id="etiquetas"></div>
-  <svg id="mapa" aria-label="Mapa conceptual de los agentes"></svg>
+  <div id="mapa" aria-label="Mapa del flujo"><div id="mapaLienzo"><div id="mapaGrupos"></div><svg id="mapaHilos" aria-hidden="true"></svg></div><div id="mapaVacio" hidden></div></div>
+  <div id="mapaBarra" class="tarjeta"><div id="mapaModos" role="group" aria-label="Qué mostrar"><button data-mapa="flujo">Flujo del encargo</button><button data-mapa="todos">Todos los agentes</button></div><select id="mapaEnc" aria-label="Encargo que se muestra"></select></div>
+  <div id="mapaZoom" class="tarjeta"><button data-z="menos" title="Alejar" aria-label="Alejar">−</button><button data-z="mas" title="Acercar" aria-label="Acercar">+</button><button data-z="todo" title="Ajustar el contenido a la pantalla">Ver todo</button></div>
 
   <section id="kpis">
     <div class="kpi tarjeta"><span class="ico">🤖</span><div><small>Agentes trabajando</small><b id="kTrab">0/0</b><span class="sub" id="kTrabSub">—</span></div></div>
@@ -177,7 +253,7 @@
     <div class="kpi tarjeta"><span class="ico">🔀</span><div><small>PRs abiertos</small><b id="kPrs">—</b><span class="sub" id="kPrsSub">—</span></div></div>
     <div class="kpi tarjeta"><span class="ico">⚙️</span><div><small>Workflows sanos</small><b id="kCi">—</b><span class="sub" id="kCiSub">—</span></div></div>
   </section>
-  <div id="leyenda" class="tarjeta"><span class="l1">conexión definida</span><span class="l2">encargo en curso</span><span class="l3">conexiones del agente elegido</span></div>
+  <div id="leyenda" class="tarjeta"><span class="l1">de quién recibe trabajo</span><span class="l2">encargo en curso</span><span class="l4">el tech-lead llama a otro agente</span><span class="l3">conexiones del agente elegido</span></div>
   <div id="nav" class="tarjeta">
     <canvas id="minimapa" aria-label="Minimapa: toca una máquina para ir a ella" title="Toca una máquina para ir a ella"></canvas>
     <div><button id="inicio" title="Volver a la vista general (Esc)">Ver todo</button><button id="girarIzq" title="Girar a la izquierda (Q)" aria-label="Girar a la izquierda">⟲</button><button id="girarDer" title="Girar a la derecha (E)" aria-label="Girar a la derecha">⟳</button></div>
@@ -206,14 +282,24 @@
     </div>
   </aside>
 
-  <div id="detalle" class="tarjeta"><button class="cerrar" title="Cerrar">×</button><div id="detCuerpo"></div></div>
+  <div id="detalle" class="tarjeta"><button class="cerrar" title="Cerrar">×</button><div id="detCab"></div>
+    <div id="detTabs" role="tablist" hidden><button role="tab" data-ficha="ficha">Ficha</button><button role="tab" data-ficha="hablar">Hablar</button><button role="tab" data-ficha="reportes">Reportes</button></div>
+    <div id="detCuerpo"></div><div id="hablar" hidden></div><div id="reportes" hidden></div></div>
 
-  <section id="seguimiento" class="tarjeta">
-    <h3>📦 Seguimiento del encargo</h3>
-    <div class="meta" id="segMeta">Sin encargos de EVI todavía.</div>
-    <div class="pasos" id="pasos"></div>
+  <section id="seguimiento" class="tarjeta" aria-label="Encargo en curso">
+    <button id="segBurbuja" aria-expanded="false" aria-controls="segCuerpo"><i aria-hidden="true">📦</i><span id="segNombre"></span></button>
+    <div class="seg-cuerpo" id="segCuerpo"><div>
+      <div id="segVarios" hidden><button data-mover="-1" aria-label="Encargo anterior">‹</button><span id="segCuenta"></span><button data-mover="1" aria-label="Encargo siguiente">›</button></div>
+      <ol class="pasos" id="segPasos"></ol>
+    </div></div>
   </section>
+  <div id="segDetalle" class="tarjeta" role="tooltip" hidden></div>
 </main>
+
+<dialog id="dlgEncargos" aria-labelledby="encTitulo">
+  <header><h2 id="encTitulo">Encargos</h2><button data-cerrar-dlg title="Cerrar (Esc)" aria-label="Cerrar">×</button></header>
+  <div class="dlg-cuerpo"><nav id="encLista" aria-label="Encargos"></nav><div id="encDetalle"></div></div>
+</dialog>
 
 <script type="module">
 import * as THREE from "three";
@@ -268,8 +354,14 @@ escena.add(cielo, sol, sol.target, relleno);   // el relleno acompaña a la cám
 const VERDE = 0x1c9a49, VERDE_OSC = 0x12713a, ROJO = 0xe5484d;
 const M = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra });
 const blanco = M(0xffffff), gris = M(0xe3e8ef), losa = M(0xf7f9fb), verde = M(VERDE, { roughness: 0.5 }), ventana = M(VERDE, { roughness: 0.35, emissive: 0x2fd06a });
-const borde = M(VERDE, { roughness: 0.5, emissive: 0x2fd06a });
-// Jerarquía por tono, sin colores: terreno → plataforma del área → losa de la subárea → base del agente con borde verde
+// Perímetro de cada zona: su color dice en qué está. Uno propio por agente y otro para la oficina
+const PERIMETRO = { reposo: VERDE, activo: 0xf5c211, llamado: 0xf76707, turno: 0xf76707, listo: 0x1c7ed6, falla: ROJO, espera: 0x8b5cf6 }, _per = new THREE.Color();
+const perimetro = () => M(PERIMETRO.reposo, { roughness: 0.5 });
+function tenir(m, cual, dt) {
+  const noche = temaActual() === "oscuro", k = quieto ? 1 : Math.min(1, dt * 4);
+  m.color.lerp(_per.set(PERIMETRO[cual]), k); m.emissive.copy(m.color); m.emissiveIntensity += ((noche ? 0.45 : 0) - m.emissiveIntensity) * k;
+}
+// Jerarquía por tono, sin colores: terreno → plataforma del área → losa de la subárea → base del agente con su perímetro
 const plataforma = M(0xdfe6ee);
 const vidrio = M(0xffffff, { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false }), burbuja = new THREE.MeshBasicMaterial({ color: 0xd9ffe6 });
 const geos = {};
@@ -529,28 +621,62 @@ const puestos = {}, clicables = [], sedes = {}, bloques = [];
 let medidas = { w: 60, d: 44, cx: 0 };
 const PASO_X = 9, PASO_Z = 7.6, CALLE = 6.6, PLAZA = 8.5;   // celda de cada máquina y distancia de la avenida a la primera fila
 
-function rutaDeLuz(x, z) {
-  // De EVI por la avenida, luego por el callejón entre máquinas y de ahí a la base
-  const xl = x - PASO_X / 2, v = (Math.abs(xl) < 2.2 ? [[xl, 0]] : [[0, 0], [xl, 0]]).concat([[xl, z], [x - 3.4, z]]).map(([a, b]) => new THREE.Vector3(a, 0.32, b));
+// De EVI por la avenida, luego por el callejón entre máquinas y de ahí a la base
+function rutaDeLuz(x, z) { const xl = x - PASO_X / 2; return trazar((Math.abs(xl) < 2.2 ? [[xl, 0]] : [[0, 0], [xl, 0]]).concat([[xl, z], [x - 3.4, z]])); }
+// De la máquina de un agente a la de otro: sale por su callejón, cruza la avenida si hace falta y entra por el del otro.
+// Lleva carril propio, al lado y por encima del de EVI: así las dos luces se ven completas y, donde se cruzan, pasa como un puente
+function rutaEntre(p, q) {
+  const a = p.x - PASO_X / 2 - 0.8, b = q.x - PASO_X / 2 - 0.8, lado = Math.sign(p.z), zp = p.z - lado * 0.7, zq = q.z - Math.sign(q.z) * 0.7;
+  return trazar([[p.x - 3.2, zp], [a, zp], ...(Math.abs(a - b) > 0.1 ? [[a, lado * 1.1], [b, lado * 1.1]] : []), [b, zq], [q.x - 3.2, zq]], 0.66);
+}
+function trazar(puntos, alto = 0.32) {
+  const v = puntos.map(([a, b]) => new THREE.Vector3(a, alto, b));
   const c = new THREE.CurvePath(); let ini = v[0];
   for (let i = 1; i < v.length - 1; i++) {
-    const r = Math.min(1, v[i].distanceTo(v[i + 1]) * 0.45), en = v[i].clone().add(v[i - 1].clone().sub(v[i]).setLength(r)), sa = v[i].clone().add(v[i + 1].clone().sub(v[i]).setLength(r));
+    const r = Math.min(1, v[i].distanceTo(v[i + 1]) * 0.45, v[i].distanceTo(v[i - 1]) * 0.55), en = v[i].clone().add(v[i - 1].clone().sub(v[i]).setLength(r)), sa = v[i].clone().add(v[i + 1].clone().sub(v[i]).setLength(r));
     c.add(new THREE.LineCurve3(ini, en)); c.add(new THREE.QuadraticBezierCurve3(en, v[i], sa)); ini = sa;
   }
   c.add(new THREE.LineCurve3(ini, v.at(-1))); return c;
 }
+function materialLuz(curva, color, brillo) {
+  return new THREE.ShaderMaterial({ transparent: true, uniforms: { cab: { value: 1 }, lleno: { value: 0 }, t: { value: 0 }, largo: { value: curva.getLength() }, color: { value: new THREE.Color(color) }, brillo: { value: new THREE.Vector3(...brillo) } },
+    vertexShader: "varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: "uniform float cab,lleno,t,largo;uniform vec3 color,brillo;varying vec2 vUv;varying vec3 vN;void main(){if(vUv.x>cab)discard;float o=.5+.5*sin(vUv.x*largo*1.6-t*5.);gl_FragColor=vec4(mix(color,brillo,o*.2)*(.85+.15*vN.y),lleno);\n#include <colorspace_fragment>\n}" });
+}
+// Flechas que avanzan con la luz y dicen hacia dónde va. Misma separación en todas: donde varias comparten tramo, coinciden
+const PASO_FLECHA = 4.2, VEL_LUZ = 3.1, FLECHA = new THREE.ConeGeometry(0.62, 1.5, 4).rotateY(Math.PI / 4).scale(1, 1, 0.6).rotateX(Math.PI / 2), _o = new THREE.Object3D(), _p = new THREE.Vector3();
+function ponerFlechas(via) {
+  via.largo = via.curva.getLength();
+  via.flechas = new THREE.InstancedMesh(FLECHA, new THREE.MeshBasicMaterial(), Math.ceil(via.largo / PASO_FLECHA)); via.flechas.frustumCulled = false; via.flechas.userData.movil = true; via.flechas.visible = false; planta.add(via.flechas);
+}
+function moverFlechas(via, t, lleno, hasta, vuelve, color) {
+  via.flechas.material.color.set(color);
+  for (let i = 0; i < via.flechas.count; i++) {
+    const s = (t * VEL_LUZ) % PASO_FLECHA + i * PASO_FLECHA, borde = Math.min(s, hasta * via.largo - s), u = Math.min(1, Math.max(0, s / via.largo));
+    via.curva.getPointAt(vuelve ? 1 - u : u, _o.position); via.curva.getTangentAt(vuelve ? 1 - u : u, _p);
+    _o.lookAt(vuelve ? _p.negate().add(_o.position) : _p.add(_o.position)); _o.position.y += 0.12;
+    _o.scale.setScalar(Math.max(0.001, Math.min(1, borde / 0.8) * Math.min(1, lleno * 1.5))); _o.updateMatrix(); via.flechas.setMatrixAt(i, _o.matrix);
+  }
+  via.flechas.instanceMatrix.needsUpdate = true;
+}
+// Luz naranja desde el tech-lead hasta un agente que llamó. Se crea la primera vez que lo llama
+function prepararLlamado(a) {
+  const tl = puestos["tech-lead"]; if (a.naranja || !tl || tl === a) return !!a.naranja;
+  const curva = rutaEntre(tl, a), mat = materialLuz(curva, 0xff7a0f, [1, 0.8, 0.35]);
+  const luz = pon(planta, new THREE.TubeGeometry(curva, 160, 0.24, 10), mat, 0, 0, 0, false); luz.userData.movil = true; luz.visible = false;
+  a.naranja = { curva, tubo: mat, luz }; ponerFlechas(a.naranja); return true;
+}
+const esLlamado = (t) => /^evi:[^:]+:(?!\d+$)/.test(t.id || "");   // el motor numera los turnos propios; los agentes llamados llevan otra clave
 function construirMaquina(ag, zona, areaId, x, z) {
   const g = grupo(planta, x, z); caja(g, 7, 0.3, 6, blanco, 0, 0, 0, 0.12);
-  caja(g, 7.5, 0.2, 6.5, borde, 0, 0, 0, 0.08);   // borde verde fijo: delimita a cada agente, trabaje o no
-  const a = { id: ag.id, zona, area: areaId, g, x, z, c: M(0xdfe5ec, { roughness: 0.4 }), claros: [], estado: "libre", fase: "apagado", t0: 0, n: 0, rojo: 0, giro: (x * 7 + z) % 5 + 5, anima() {} };
+  const per = perimetro(); caja(g, 7.5, 0.2, 6.5, per, 0, 0, 0, 0.08);
+  const a = { id: ag.id, zona, area: areaId, g, x, z, per, c: M(0xdfe5ec, { roughness: 0.4 }), claros: [], estado: "libre", fase: "apagado", t0: 0, n: 0, rojo: 0, giro: (x * 7 + z) % 5 + 5, anima() {} };
   a.movil = () => grupo(g, 0, 0, true); a.vapores = a.movil(); a.vapores.visible = false;
   (MAQUINAS[ag.id] || maquinaGenerica)(a);
   a.curva = rutaDeLuz(x, z);
   pon(planta, new THREE.TubeGeometry(a.curva, 90, 0.2, 8), blanco, 0, 0, 0);
-  a.tubo = new THREE.ShaderMaterial({ transparent: true, uniforms: { cab: { value: 1 }, lleno: { value: 0 }, t: { value: 0 }, largo: { value: a.curva.getLength() }, color: { value: new THREE.Color(0x1fae50) } },
-    vertexShader: "varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: "uniform float cab,lleno,t,largo;uniform vec3 color;varying vec2 vUv;varying vec3 vN;void main(){if(vUv.x>cab)discard;float o=.5+.5*sin(vUv.x*largo*1.6-t*5.);gl_FragColor=vec4(mix(color,vec3(.45,.95,.62),o*.55)*(.85+.15*vN.y),lleno);\n#include <colorspace_fragment>\n}" });
-  a.luz = pon(planta, new THREE.TubeGeometry(a.curva, 120, 0.25, 10), a.tubo, 0, 0, 0, false); a.luz.userData.movil = true; a.luz.visible = false;
+  a.tubo = materialLuz(a.curva, 0x1fae50, [0.45, 0.95, 0.62]);
+  a.luz = pon(planta, new THREE.TubeGeometry(a.curva, 120, 0.25, 10), a.tubo, 0, 0, 0, false); a.luz.userData.movil = true; a.luz.visible = false; ponerFlechas(a);
   a.paq = esfera(planta, 0.45, new THREE.MeshBasicMaterial({ color: 0x35d16f }), 0, 0, 0); a.paq.userData.movil = true; a.paq.visible = a.paq.castShadow = false;
   const hit = pon(planta, new THREE.BoxGeometry(7.4, 5, 6.4), blanco, x, 2.5, z); Object.assign(hit.userData, { movil: true, agente: ag.id }); hit.visible = false; clicables.push(hit);
   a.et = etiqueta(NOMBRE[ag.id] || ag.id, new THREE.Vector3(x, { "tech-lead": 8, infraestructura: 7.6, seguridad: 7, github: 6.8, qa: 6 }[ag.id] || 5.9, z), "agente"); a.et.el.title = ag.descripcion || ag.id; a.et.el.onclick = () => seleccionar(ag.id);
@@ -587,9 +713,9 @@ function construirCampus() {
   });
   const W = limite[1] + limite[-1] - 6, X = W / 2, CX = (limite[1] - limite[-1]) / 2; medidas = { w: W, d: (CALLE + PASO_Z * 1.5 + 2.4) * 2, cx: CX };
 
-  construirEvi(); construirPantalla(-1, -14.5);
-  // Patio de carga con un bus eléctrico, al frente de la plaza
-  { const g = grupo(planta, -1, 15); caja(g, 7, 0.12, 8, losa, 0, 0, 0); for (const z of [-2, 2]) { caja(g, 0.5, 1.6, 0.5, blanco, -2.6, 0.1, z); for (const s of [-1, 1]) caja(g, 0.08, 0.5, 0.3, verde, -2.6 + s * 0.26, 0.9, z, 0.02); }
+  construirEvi(); construirOficina(); construirPantalla(-1, -14.5);
+  // Patio de carga con un bus eléctrico, al frente de la oficina
+  { const g = grupo(planta, 1, 20.5); caja(g, 7, 0.12, 8, losa, 0, 0, 0); for (const z of [-2, 2]) { caja(g, 0.5, 1.6, 0.5, blanco, -2.6, 0.1, z); for (const s of [-1, 1]) caja(g, 0.08, 0.5, 0.3, verde, -2.6 + s * 0.26, 0.9, z, 0.02); }
     caja(g, 4.8, 1.35, 1.35, blanco, 0.6, 0.35, 2, 0.18); caja(g, 4.4, 0.46, 1.39, verde, 0.6, 0.95, 2, 0.1); caja(g, 2.6, 0.14, 1, gris, 0.6, 1.68, 2); for (const x of [-0.9, 2.1]) for (const z of [1.4, 2.6]) cilindro(g, 0.3, 0.3, 0.2, gris, x, 0.3, z, 18).rotation.x = Math.PI / 2; }
   // Decorado alrededor: no cambia con los agentes
   const Z = CALLE + PASO_Z * 1.5 + 6.5;
@@ -600,7 +726,7 @@ function construirCampus() {
   plantarHojas();
   const S = Math.max(W, Z * 2) * 0.62 + 6; Object.assign(sol.shadow.camera, { left: -S, right: S, top: S * 0.85, bottom: -S * 0.85, near: 1, far: 220 }); sol.shadow.camera.updateProjectionMatrix(); sol.position.set(CX + 40, 85, -34); sol.target.position.set(CX, 0, 0);
   piso = pon(planta, new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ color: 0x3a5275 }), 0, 0, 0, false); piso.rotation.x = -Math.PI / 2; piso.userData.movil = true;
-  hornear(planta);
+  mapearPaso(); hornear(planta); construirCapi();
   for (const a of Object.values(puestos)) a.anima(0);
   ajustar(); temaEscena(temaActual()); vistaGeneral(false);
 }
@@ -651,7 +777,7 @@ function onda() {
 }
 function animarEvi(t, dt) {
   const ahora = performance.now();
-  if (ahora - orbe.ultimo > 4000) { orbe.estado = "idle"; orbe.nivel = 0; }   // sin noticias del chat: está cerrado o en segundo plano
+  if (ahora - orbe.ultimo > 4000) { orbe.estado = "idle"; orbe.nivel = 0; PER.aprobar = false; }   // sin noticias del chat: está cerrado o en segundo plano
   if (ORBE_TEXTO[ORBE_FORZADO]) { orbe.estado = ORBE_FORZADO; orbe.nivel = 0.5 + 0.3 * Math.sin(t * 3); orbe.ultimo = ahora; }   // ?orbe=<estado>: demostración
   const activo = orbe.estado !== "idle"; orbe.lvl += (orbe.nivel - orbe.lvl) * Math.min(1, dt * 10);
   if (!quieto) orbe.giro += dt * (activo ? 2.2 : 0.5);
@@ -670,10 +796,12 @@ if ("BroadcastChannel" in window) {
       orbe.estado = ORBE_TEXTO[d.estado] ? d.estado : "idle";
       orbe.nivel = Math.max(0, Math.min(1, Number(d.nivel) || 0));
       orbe.texto = typeof d.texto === "string" ? d.texto.slice(0, 60) : "";
+      PER.aprobar = d.aprobar === true;
     } else if (d.tipo === "mensaje") {
       orbe.mensajes++; orbe.ultimoMensaje = Date.now();
-      onda();
+      onda(); enviarDesdeOficina();
     } else if (d.tipo === "encargo") {
+      enviarDesdeOficina();
       onda(); setTimeout(onda, 350);
       orbe.ultimoEncargo = `${String(d.agente).slice(0, 40)} en ${String(d.repo).slice(0, 60)}`;
     }
@@ -681,37 +809,326 @@ if ("BroadcastChannel" in window) {
   };
 }
 
+// ---------- la persona que encarga, en su oficina. Sabe qué haces en el chat por el mismo aviso que mueve a EVI
+const PER = { x: 1, z: 11.4, estado: "descanso", desde: 0, hasta: 0, actividad: -1e9, evento: null, sobre: false, aprobar: false, pose: null, yaw: Math.PI / 2, salto: 0, brazos: [], nombre: localStorage.getItem("fabrica.persona") || "Tú" };
+const PER_TEXTO = { escribe: "escribiendo…", habla: "hablando con EVI", espera: "esperando a EVI", agentes: "esperando a los agentes", lee: "leyendo la respuesta", aprobar: "te toca responder", celebra: "¡listo!", falla: "algo falló", inactivo: "en su oficina", descanso: "en una pausa", saludo: "¡hola!" };
+const PER_FORZADO = new URLSearchParams(location.search).get("persona");   // ?persona=<estado>: demostración
+const PIEL = M(0xf3c9a6, { roughness: 0.65 }), ROPA = M(0x1c1e23, { roughness: 0.9 }), PELO = M(0xc08f45, { roughness: 0.95 }), OJOS = M(0x1a1310, { roughness: 0.3 }), TAZA = M(0xffffff, { roughness: 0.4 });
+const lampara = M(0xfff1c9, { emissive: 0xffd27a }), lienzoPer = Object.assign(document.createElement("canvas"), { width: 640, height: 360 }), texPer = new THREE.CanvasTexture(lienzoPer); texPer.colorSpace = THREE.SRGBColorSpace; texPer.anisotropy = 4;
+const BRAZO = 0.62, ANTE = 0.62, _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _arriba = new THREE.Vector3(0, 1, 0);
+
+const PER_PERIMETRO = { escribe: "activo", habla: "activo", lee: "activo", espera: "espera", agentes: "espera", aprobar: "turno", celebra: "listo", falla: "falla", inactivo: "reposo", descanso: "reposo" };
+// Coloca una pieza alargada entre dos puntos
+function tramo(m, a, b) { m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(_arriba, _d.copy(b).sub(a).normalize()); }
+const capsula = (p, r, largo, material) => pon(p, new THREE.CapsuleGeometry(r, largo, 5, 14), material, 0, 0, 0);
+// Rizos: bolitas pequeñas, una sola malla
+function rizos(p, puntos) {
+  const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), PELO, puntos.length), o = new THREE.Object3D();
+  puntos.forEach(([x, y, z, r], i) => { o.position.set(x, y, z); o.scale.setScalar(r); o.rotation.set(i, i * 2, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = true; p.add(m);
+}
+function construirOficina() {
+  const g = grupo(planta, PER.x, PER.z);
+  caja(g, 8.6, 0.1, 7, (PER.per = perimetro()), 0, 0, 0, 0.05); caja(g, 8.2, 0.16, 6.6, losa, 0, 0, 0, 0.05); cilindro(g, 2, 2, 0.04, gris, -0.5, 0.16, 0, 48);
+  // Escritorio con portátil y lámpara
+  caja(g, 1.5, 0.12, 3.6, blanco, 0.95, 1.3, 0, 0.05); caja(g, 1.52, 0.05, 3.62, verde, 0.95, 1.27, 0, 0.02); for (const x of [0.35, 1.55]) for (const z of [-1.65, 1.65]) caja(g, 0.1, 1.2, 0.1, gris, x, 0.1, z, 0.03);
+  caja(g, 0.72, 0.05, 1.05, gris, 0.62, 1.42, 0, 0.02); caja(g, 0.05, 0.72, 1.05, gris, 1.08, 1.45, 0, 0.02).rotation.z = -0.22; PER.brillo = M(0xbfffd4, { emissive: 0x57e08a }); { const b = caja(g, 0.02, 0.62, 0.95, PER.brillo, 1.04, 1.5, 0, 0.01); b.rotation.z = -0.22; b.castShadow = false; }
+  cilindro(g, 0.2, 0.24, 0.06, gris, 1.4, 1.42, -1.35, 20); cilindro(g, 0.03, 0.03, 0.95, gris, 1.4, 1.45, -1.35, 8); cilindro(g, 0.12, 0.3, 0.3, lampara, 1.3, 2.3, -1.35, 20);
+  for (let i = 0; i < 3; i++) caja(g, 0.62 - i * 0.06, 0.09, 0.46, [verde, blanco, gris][i], 1.2, 1.42 + i * 0.09, 1.35, 0.02);
+  // Pantalla de pared, repisa con libros y plantas
+  caja(g, 4, 2.3, 0.14, gris, 1.5, 1.2, -2.95, 0.06); for (const x of [0, 3]) caja(g, 0.14, 1.4, 0.14, gris, x, 0, -2.95, 0.03);
+  { const p = pon(g, new THREE.PlaneGeometry(3.75, 2.1), new THREE.MeshBasicMaterial({ map: texPer }), 1.5, 2.35, -2.87, false); p.userData.movil = true; }
+  caja(g, 0.7, 1.3, 2.6, blanco, -3.6, 0.1, -1.6); caja(g, 0.5, 0.1, 2.4, gris, -3.5, 0.75, -1.6, 0.02); for (let i = 0; i < 9; i++) caja(g, 0.4, 0.42 + (i % 3) * 0.08, 0.14, [verde, gris, blanco, verde][i % 4], -3.6, 1.4, -2.6 + i * 0.17, 0.02);
+  for (const [x, z, s] of [[3.5, 2.6, 0.75], [-3.5, 2.6, 0.9]]) { cilindro(g, 0.36, 0.28, 0.5, blanco, x, 0.16, z, 20); arbol(PER.x + x, PER.z + z, s); }
+  // Silla y cuerpo: giran juntos. Adentro, +z es hacia donde mira
+  const s = PER.silla = grupo(g, -0.5, 0, true); s.position.y = 0.16;
+  for (let i = 0; i < 5; i++) { const t = i * Math.PI * 0.4; const pata = caja(s, 0.1, 0.08, 0.6, gris, Math.sin(t) * 0.3, 0.04, Math.cos(t) * 0.3, 0.03); pata.rotation.y = t; }
+  cilindro(s, 0.07, 0.07, 0.6, gris, 0, 0.1, 0, 12); caja(s, 1, 0.15, 0.95, gris, 0, 0.62, 0, 0.07);
+  PER.respaldo = new THREE.Group(); PER.respaldo.position.set(0, 0.8, -0.45); s.add(PER.respaldo); caja(PER.respaldo, 0.95, 1.05, 0.12, verde, 0, 0.1, -0.06, 0.06);
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  for (const k of [-1, 1]) {
+    tramo(capsula(s, 0.185, 0.66, ROPA), v(k * 0.22, 0.95, 0), v(k * 0.25, 0.93, 0.8)); tramo(capsula(s, 0.15, 0.56, ROPA), v(k * 0.25, 0.9, 0.82), v(k * 0.25, 0.22, 0.92));
+    const pie = new THREE.Group(); pie.position.set(k * 0.25, 0.02, 0.85); s.add(pie); pon(pie, new RoundedBoxGeometry(0.27, 0.2, 0.52, 3, 0.09), TAZA, 0, 0.1, 0.14); if (k > 0) PER.pie = pie;
+  }
+  const t = PER.torso = new THREE.Group(); t.position.y = 0.92; s.add(t);
+  pon(t, new RoundedBoxGeometry(0.96, 1.16, 0.6, 5, 0.26), ROPA, 0, 0.52, 0); cilindro(t, 0.17, 0.2, 0.3, PIEL, 0, 1, 0, 18);
+  const c = PER.cabeza = new THREE.Group(); c.position.y = 1.2; t.add(c);
+  pon(c, new RoundedBoxGeometry(0.84, 0.92, 0.8, 6, 0.36), PIEL, 0, 0.42, 0); for (const k of [-1, 1]) { esfera(c, 0.1, PIEL, k * 0.43, 0.4, 0); }
+  PER.ojos = [-1, 1].map((k) => { const o = esfera(c, 0.058, OJOS, k * 0.17, 0.47, 0.385); o.castShadow = false; return o; }); PER.cejas = [-1, 1].map((k) => caja(c, 0.19, 0.045, 0.06, PELO, k * 0.17, 0.585, 0.39, 0.02));
+  esfera(c, 0.065, PIEL, 0, 0.36, 0.42); PER.boca = pon(c, new THREE.TorusGeometry(0.085, 0.022, 8, 14, Math.PI), M(0xb9605a), 0, 0.22, 0.415, false); PER.boca.rotation.z = Math.PI;
+  const pelo = [], redondo = (w) => Math.sign(w) * Math.abs(w) ** 0.75;
+  for (let i = 0; i < 190; i++) { const y = 1 - (i + 0.5) / 190 * 1.5, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 0.35 ? y < 0.42 : z > -0.2 ? y < -0.05 : y < -0.5) continue; pelo.push([x * 0.42, 0.53 + y * 0.38, z * 0.41 - 0.01, 0.085 + (i % 4) * 0.012]); }
+  for (let f = 0; f < 4; f++) for (let i = -9; i <= 9; i++) { const a = i / 9 * 1.65 + (f % 2) * 0.09, y = 0.03 + f * 0.08 + ((i * 5 + f * 3 + 60) % 4) * 0.012, x = redondo(Math.sin(a)) * 0.395, z = redondo(Math.cos(a)) * 0.375; if (Math.abs(x) < 0.15 && f >= 2) continue; if (f === 3 && Math.abs(i) < 4) continue; pelo.push([x * (f ? 1 : 0.86), y, z * (f ? 1 : 0.86), 0.062 + ((i + 9) % 3) * 0.009]); }
+  for (const k of [-1, 1]) for (let i = 0; i < 3; i++) pelo.push([k * 0.4, 0.36 + i * 0.06, 0.12, 0.05]);   // patillas
+  for (let i = -3; i <= 3; i++) pelo.push([i * 0.045, 0.295 - Math.abs(i) * 0.008, 0.405, 0.032]);         // bigote
+  rizos(c, pelo);
+  for (const k of [1, -1]) PER.brazos.push({ k, sup: capsula(s, 0.155, BRAZO - 0.12, ROPA), ante: capsula(s, 0.115, ANTE - 0.1, PIEL), mano: pon(s, new THREE.SphereGeometry(0.14, 16, 12), PIEL, 0, 0, 0) });
+  const z = PER.taza = grupo(g, 0.5, 1.05, true); cilindro(z, 0.14, 0.12, 0.26, TAZA, 0, 0, 0, 20); cilindro(z, 0.12, 0.12, 0.02, M(0x4a2c1a), 0, 0.245, 0, 18); const asa = aro(z, 0.08, 0.025, TAZA, 0, 0.13, 0.16); asa.rotation.y = Math.PI / 2;
+  // Camino hasta EVI: se enciende cuando envías algo
+  PER.via = { curva: trazar([[PER.x - 2.2, PER.z - 3.2], [PER.x - 2.2, 5.4], [-0.5, 3.1]]) }; pon(planta, new THREE.TubeGeometry(PER.via.curva, 40, 0.2, 8), blanco, 0, 0, 0);
+  PER.via.tubo = materialLuz(PER.via.curva, 0x1fae50, [0.45, 0.95, 0.62]); PER.via.luz = pon(planta, new THREE.TubeGeometry(PER.via.curva, 60, 0.25, 10), PER.via.tubo, 0, 0, 0, false); PER.via.luz.userData.movil = true; PER.via.luz.visible = false; ponerFlechas(PER.via);
+  PER.paq = esfera(planta, 0.45, new THREE.MeshBasicMaterial({ color: 0x35d16f }), 0, 0, 0); PER.paq.userData.movil = true; PER.paq.visible = PER.paq.castShadow = false; PER.envio = -1e9;
+  const hit = pon(planta, new THREE.BoxGeometry(8.2, 3.8, 6.6), blanco, PER.x, 1.9, PER.z); Object.assign(hit.userData, { movil: true, persona: true }); hit.visible = false; clicables.push(hit);
+  PER.et = etiqueta("", new THREE.Vector3(PER.x - 0.5, 5.4, PER.z), "persona");
+}
+const enviarDesdeOficina = () => { PER.envio = performance.now(); };
+// Un encargo terminó o falló: reacciona unos segundos
+function reaccionar(fase) { if (fase === "listo" || fase === "falla") PER.evento = { estado: fase === "listo" ? "celebra" : "falla", hasta: performance.now() + (fase === "listo" ? 3600 : 4200) }; }
+const agentesEnCurso = () => [...new Set((estado?.activas || []).filter((t) => (t.usuario || "").startsWith("EVI")).map((t) => NOMBRE[corto(t.agente)] || corto(t.agente)))];
+// Encargos de la última hora que esperan tu respuesta (las consultas se cierran solas)
+const esperanRespuesta = () => (encargos || []).filter((e) => e.estado === "esperando" && e.modo !== "consulta" && estado && estado.ahora - (e.fin || 0) < 3600);
+const teToca = () => PER.aprobar || esperanRespuesta().length > 0;
+
+function estadoPersona(ahora) {
+  if (PER_TEXTO[PER_FORZADO]) return PER_FORZADO;
+  if (PER.sobre && ahora - PER.sobre < 2600) return "saludo";
+  if (PER.evento && ahora < PER.evento.hasta) return PER.evento.estado;
+  const chat = { writing: "escribe", listening: "habla", speaking: "lee", thinking: "espera", transcribing: "espera", acting: "espera" }[orbe.estado];
+  if (chat) PER.actividad = ahora;
+  if (chat === "escribe" || chat === "habla") return chat;
+  if (teToca()) return "aprobar";
+  return chat || (agentesEnCurso().length ? "agentes" : ahora - PER.actividad < 90000 ? "inactivo" : "descanso");
+}
+// Pose de cada estado: giro de la silla, inclinación, cabeza (y: lados, p: abajo), manos [x, y, z] y codos [fuera, arriba, adelante]
+function poseDe(e, t, q) {
+  const s = Math.sin, mesa = { yaw: Math.PI / 2, lean: 0.06, hy: 0, hp: 0.12, I: [0.36, 1.42, 0.92], D: [-0.36, 1.42, 0.92], codo: [0.7, -1, -0.3], ojos: 1 };
+  const onda = (a, b, k) => sube(k, a, a + 0.12) * (1 - sube(k, b, b + 0.12));
+  switch (e) {
+    case "escribe": return { ...mesa, lean: 0.13, hy: s(t * 1.3) * 0.07, hp: 0.26 + s(t * 2.1) * 0.03, I: [0.22 + s(t * 7) * 0.05, 1.39 + Math.max(0, s(t * 21)) * 0.09, 1], D: [-0.22 + s(t * 6 + 1) * 0.05, 1.39 + Math.max(0, s(t * 19 + 2)) * 0.09, 1], rapido: true };
+    case "habla": return { ...mesa, yaw: Math.PI / 2 + 0.5, lean: 0.03, hy: 0.38, hp: s(t * 3) * 0.05, I: [0.5 + s(t * 2.1) * 0.12, 1.72 + s(t * 3.1) * 0.2, 0.75], D: [-0.5 + s(t * 1.7) * 0.1, 1.68 + s(t * 2.4 + 1) * 0.22, 0.75] };
+    case "espera": return { ...mesa, yaw: Math.PI / 2 + 0.45 + s(t * 0.6) * 0.08, lean: -0.26, hy: 0.4, hp: -0.1 + s(t * 0.9) * 0.03, I: [0.27, 2.5, -0.82], D: [-0.27, 2.5, -0.82], codo: [1, 0.25, 0.5], pie: true };
+    case "agentes": { const k = onda(0.5, 0.78, (t % 7) / 7); return { ...mesa, yaw: Math.PI / 2 + s(t * 0.45) * 0.22, lean: -0.08, hy: s(t * 0.35) * 0.45 * (1 - k), hp: 0.02 - k * 0.14, I: [0.36, 1.14, 0.55], D: [lerp(-0.38, -0.06, k), lerp(1.5, 2.2, k), lerp(0.72, 0.58, k)], cafe: 1 + k, pie: true }; }
+    case "lee": return { ...mesa, lean: 0.24, hy: s(t * 1.2) * 0.14, hp: 0.16 + s(t * 2.2) * 0.03 };
+    case "aprobar": return q < 14 ? { ...mesa, hy: 0.1, hp: 0, D: [-0.62 + s(t * 5) * 0.1, 3, 0.1], codo: [1, 0, 0.2], cejas: 0.05 } : { ...mesa, lean: 0.12, hy: s(t * 0.5) * 0.2, hp: 0.05, D: [-0.1, 2, 0.6], codo: [0.3, -1, 0.5], cejas: 0.04 };
+    case "celebra": return { ...mesa, hp: -0.12, hy: s(t * 4) * 0.12, I: [0.66 + s(t * 9) * 0.06, 2.95, 0.12], D: [-0.66 + s(t * 9) * 0.06, 2.95, 0.12], codo: [1, 0, 0.3], salto: Math.abs(s(t * 7)) * 0.16, cejas: 0.05 };
+    case "falla": return { ...mesa, lean: 0.12, hy: s(t * 4.5) * 0.12, hp: 0.3, I: [0.47, 2.5, 0.28], D: [-0.47, 2.5, 0.28], codo: [1, -0.2, 0.4], cejas: -0.03, triste: true };
+    case "saludo": { const giro = Math.atan2(Math.sin(esf.theta - Math.PI / 2), Math.cos(esf.theta - Math.PI / 2)), silla = THREE.MathUtils.clamp(giro, -0.8, 0.8); return { ...mesa, yaw: Math.PI / 2 + silla, lean: 0, hy: THREE.MathUtils.clamp(giro - silla, -1, 1), hp: -0.08, I: [0.36, 1.14, 0.55], D: [-0.74 + s(t * 10) * 0.17, 2.75, 0.3], codo: [1, -0.5, 0.2], cejas: 0.05 }; }
+    case "descanso": { const k = onda(0.1, 0.3, (t % 15) / 15); return { ...mesa, lean: -0.16 - k * 0.1, hy: s(t * 0.25) * 0.15, hp: lerp(0.28, -0.2, k), I: [lerp(0.2, 0.35, k), lerp(1.14, 2.98, k), lerp(0.5, -0.1, k)], D: [lerp(-0.2, -0.35, k), lerp(1.14, 2.98, k), lerp(0.5, -0.1, k)], codo: [1, lerp(-0.6, 0.1, k), 0.2], ojos: 0.12 }; }
+    default: return { ...mesa, hy: s(t * 0.4) * 0.4, hp: 0.06 + s(t * 0.7) * 0.04, D: [-0.34 + s(t * 0.8) * 0.05, 1.42, 0.96] };
+  }
+}
+function animarPersona(t, dt) {
+  const ahora = performance.now(); let e = estadoPersona(ahora);
+  if (orbe.quien && orbe.quien.split(" ")[0] !== PER.nombre) { PER.nombre = orbe.quien.split(" ")[0]; localStorage.setItem("fabrica.persona", PER.nombre); }
+  if (PER.estado === "escribe" && e !== "escribe" && ["inactivo", "agentes", "aprobar"].includes(e) && ahora < PER.hasta) e = "escribe"; else if (e === "escribe") PER.hasta = ahora + 1500;   // una pausa corta no es dejar de escribir
+  if (e !== PER.estado || !PER.pose) { PER.estado = e; PER.desde = Date.now(); PER.t0 = ahora; PER.tabla = 0; if ($("detalle").classList.contains("on") && $("detalle").dataset.persona) mostrarPersona(false); }
+  if (PER_PERIMETRO[e]) PER.color = PER_PERIMETRO[e]; tenir(PER.per, PER.color || "reposo", dt);   // al saludar conserva el color que tenía
+  const m = poseDe(e, t, (ahora - PER.t0) / 1000), p = (PER.pose ??= { ...m, I: [...m.I], D: [...m.D], codo: [...m.codo], cejas: 0, salto: 0 }), k = quieto ? 1 : Math.min(1, dt * (m.rapido ? 16 : 6));
+  for (const c of ["yaw", "lean", "hy", "hp", "ojos", "cejas", "salto"]) p[c] += ((m[c] ?? 0) - p[c]) * (c === "yaw" ? k * 0.7 : k); for (const c of ["I", "D", "codo"]) p[c] = p[c].map((x, i) => x + (m[c][i] - x) * k);
+  PER.silla.rotation.y = p.yaw; PER.silla.position.y = 0.16 + (quieto ? 0 : p.salto); PER.torso.rotation.x = p.lean; PER.torso.scale.y = 1 + (quieto ? 0 : Math.sin(t * 1.8) * 0.008); PER.cabeza.rotation.set(p.hp - p.lean * 0.6, p.hy, 0); PER.respaldo.rotation.x = Math.min(0, p.lean);
+  const parpadeo = !quieto && t % 4.3 < 0.13 ? 0.1 : p.ojos; for (const o of PER.ojos) o.scale.y = parpadeo; PER.cejas.forEach((c, i) => { c.position.y = 0.585 + p.cejas; c.rotation.z = (i ? -1 : 1) * (m.triste ? 0.3 : 0); });
+  PER.boca.rotation.z = m.triste ? 0 : Math.PI; PER.boca.position.y = m.triste ? 0.17 : 0.22; PER.boca.scale.setScalar(e === "celebra" || e === "saludo" ? 1.35 : e === "habla" && !quieto ? 0.8 + Math.abs(Math.sin(t * 9)) * 0.5 : 1); PER.pie.rotation.x = m.pie && !quieto ? -Math.max(0, Math.sin(t * 6)) * 0.28 : 0;
+  for (const b of PER.brazos) {   // dos tramos: del hombro a la mano, con el codo hacia donde pide la pose
+    const M0 = b.k > 0 ? p.I : p.D; _a.set(b.k * 0.5, 0.92 + Math.cos(p.lean) * 0.92, Math.sin(p.lean) * 0.92); _b.fromArray(M0);
+    const dir = _b.clone().sub(_a), d = Math.min(dir.length(), BRAZO + ANTE - 0.02); dir.normalize(); const mano = _a.clone().addScaledVector(dir, d), h = Math.sqrt(Math.max(0.0001, BRAZO ** 2 - (d / 2) ** 2));
+    const polo = new THREE.Vector3(b.k * p.codo[0], p.codo[1], p.codo[2]); polo.addScaledVector(dir, -polo.dot(dir)).normalize(); const codo = _a.clone().addScaledVector(dir, d / 2).addScaledVector(polo, h);
+    tramo(b.sup, _a, codo); tramo(b.ante, codo, mano); b.mano.position.copy(mano);
+  }
+  // La taza está en la mano solo mientras espera a los agentes
+  if (m.cafe) { PER.silla.updateMatrix(); PER.taza.position.copy(PER.brazos[1].mano.position).add(_d.set(0.02, -0.08, 0.2)).applyMatrix4(PER.silla.matrix); PER.taza.rotation.set(0, p.yaw, 0); PER.taza.rotateX(-(m.cafe - 1) * 0.7); } else { PER.taza.position.set(0.5, 1.42, 1.05); PER.taza.rotation.set(0, 0, 0); }
+  const noche = temaActual() === "oscuro", luz = e === "descanso" ? 0.05 : 1; lampara.emissiveIntensity += ((noche ? 1 : 0.45) * luz - lampara.emissiveIntensity) * k; PER.brillo.emissiveIntensity = (noche ? 0.7 : 0.3) * luz; ROPA.color.set(noche ? 0x15171b : 0x1c1e23);
+  // Lo que envías viaja hasta EVI
+  const q = (ahora - PER.envio) / 1000, va = q < 2.6 && !quieto, l = Math.min(1, q / 1.3); PER.via.luz.visible = PER.via.flechas.visible = PER.paq.visible = va;
+  if (va) { const u = PER.via.tubo.uniforms; u.cab.value = l; u.t.value = t; u.lleno.value = 1 - sube(q, 1.8, 2.6); moverFlechas(PER.via, t, u.lleno.value, l, false, noche ? 0xc4ffd6 : 0x075c27); PER.paq.visible = l < 1; PER.via.curva.getPointAt(l, PER.paq.position); PER.paq.position.y += 0.18; }
+  const ag = e === "agentes" ? agentesEnCurso() : [], txt = `${PER.nombre} · ${ag.length ? `esperando a ${ag[0]}${ag.length > 1 ? ` y ${ag.length - 1} más` : ""}` : PER_TEXTO[e]}`; if (PER.et.el.textContent !== txt) PER.et.el.textContent = txt;
+  const clase = `et persona${PER.sobre ? " sobre" : ""}${e === "aprobar" ? " avisa" : ""}${$("detalle").dataset.persona && $("detalle").classList.contains("on") ? " sel" : ""}`; if (PER.et.el.className !== clase) PER.et.el.className = clase;
+  if (ahora - (PER.tabla || 0) > (e === "escribe" || e === "lee" || e === "espera" ? 140 : 900)) { PER.tabla = ahora; dibujarPared(e, quieto ? 2 : (ahora - PER.t0) / 1000, noche); }
+  return va || !["descanso", "inactivo"].includes(e);
+}
+// Pantalla de la oficina: líneas que se escriben, puntos de espera o el aviso de turno
+function dibujarPared(e, q, noche) {
+  const c = lienzoPer.getContext("2d"), f = noche ? "#11161d" : "#ffffff", t = noche ? "#e6e9ef" : "#16231b", s = noche ? "#2b3542" : "#dfe7ee", v = noche ? "#2ea043" : "#1c8a43";
+  const tx = (y, n, txt, col = t) => { c.fillStyle = col; c.font = `600 ${n}px "Segoe UI",system-ui,sans-serif`; c.textAlign = "center"; c.fillText(txt, 320, y); }, raya = (x, y, w, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, 18, 9); c.fill(); };
+  c.fillStyle = f; c.fillRect(0, 0, 640, 360);
+  if (e === "escribe" || e === "lee") {
+    const total = Math.floor(q * (e === "escribe" ? 14 : 22)), largo = (i) => 12 + (i * 7) % 11, col = e === "escribe" ? v : noche ? "#74c0fc" : "#1c7ed6"; let i = 0, n = total; while (n > largo(i)) { n -= largo(i); i++; }
+    const ini = Math.max(0, i - 7); for (let j = ini; j <= i; j++) { const y = 40 + (j - ini) * 38, w = (j < i ? largo(j) : n) * 22, x = 46 + (e === "escribe" ? (j % 3) * 34 : 0); raya(x, y, Math.max(18, w), j % 4 === 1 ? col : s); if (j === i && q % 1 < 0.6) { c.fillStyle = col; c.fillRect(x + w + 10, y - 4, 6, 26); } }
+  } else if (e === "espera" || e === "agentes") { for (let i = 0; i < 3; i++) { c.globalAlpha = 0.3 + 0.7 * Math.max(0, Math.sin(q * 4 - i * 0.8)); c.fillStyle = v; c.beginPath(); c.arc(250 + i * 70, 150, 22, 0, 7); c.fill(); } c.globalAlpha = 1; tx(258, 34, e === "espera" ? "EVI está pensando" : agentesEnCurso().slice(0, 2).join(" y ") || "Agentes trabajando"); }
+  else if (e === "aprobar") { c.fillStyle = noche ? "#ff922b" : "#e8710a"; c.fillRect(0, 0, 640, 360); tx(170, 76, "Te toca", "#fff"); tx(236, 30, "Hay algo esperando tu respuesta", "#fff"); }
+  else if (e === "celebra" || e === "falla") { c.fillStyle = e === "celebra" ? v : "#e5484d"; c.fillRect(0, 0, 640, 360); tx(205, 72, e === "celebra" ? "Listo" : "Falló", "#fff"); }
+  else { tx(195, 104, new Date().toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit", hour12: false }), e === "descanso" ? s : t); tx(255, 30, e === "habla" ? "Conversando con EVI" : e === "saludo" ? "¡Hola!" : "", v); }
+  texPer.needsUpdate = true;
+}
+// Ficha de la persona al hacer clic en su oficina
+function mostrarPersona(mover = true) {
+  if (mover) { seleccionar(null, false); modoFoco(true); volar({ x: PER.x, y: 1.8, z: PER.z, zoom: Math.min(controles.maxZoom, 74 / ppu), az: AZ0, corto: true, pol: 1.16 }); }
+  const e = PER.estado === "saludo" ? estadoPersona(Infinity) : PER.estado, ag = agentesEnCurso(), por = esperanRespuesta(), det = $("detalle"), espera = [];
+  if (PER.aprobar) espera.push("<li>Hay una tarjeta por aprobar o responder en el chat</li>");
+  for (const x of por) espera.push(`<li>${esc(agenteDe(x))} terminó su turno y espera tu respuesta<small>${esc(x.repo || "sin repositorio")}</small></li>`);
+  if (e === "espera") espera.push("<li>La respuesta de EVI</li>"); if (ag.length) espera.push(`<li>${ag.map(esc).join(", ")}: ${ag.length > 1 ? "están trabajando" : "está trabajando"}</li>`);
+  $("detCab").innerHTML = ""; verFicha("ficha"); $("detTabs").hidden = true;
+  $("detCuerpo").innerHTML = `<div class="pre">Oficina</div><div style="display:flex;gap:8px;align-items:center"><h3>${esc(PER.nombre)}</h3><span class="pill ${e === "aprobar" ? "ambar" : ["descanso", "inactivo"].includes(e) ? "" : "verde"}">${esc(PER_TEXTO[e])}</span></div>
+    <p>Desde las ${new Date(PER.desde).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}${performance.now() - orbe.ultimo < 4000 ? "" : " · el chat está cerrado o en segundo plano"}</p>
+    <p style="margin-bottom:0"><b style="color:var(--texto)">Qué está pendiente:</b></p>${espera.length ? `<ul class="tareas">${espera.join("")}</ul>` : "<p>Nada por ahora.</p>"}
+    <p><a href="../" target="evi-chat">Abrir el chat de EVI →</a></p>`;
+  det.dataset.persona = "1"; det.classList.add("on"); ponerDesp();
+}
+
+// ---------- Capi, el capibara de la fábrica: pasea por donde hay paso libre, juega y se deja consentir
+const CAPI = { x: 0, z: 8, yaw: 0, alto: 0, modo: "sienta", t0: 0, dur: 2, camino: [], luego: null, visto: [], sobre: 0, paso: 0, pose: null, patas: [], notas: [], nota: 0, mimos: 0 };
+const CAPI_TEXTO = { anda: "de paseo", corre: "¡a correr!", olfatea: "olfateando", sienta: "descansando", panza: "panza arriba", cola: "persiguiendo su cola", salta: "¡qué emoción!", duerme: "durmiendo", saluda: "¡hola!", mimo: "¡más mimos!", mira: "mirando trabajar" };
+const CAPI_FORZADO = new URLSearchParams(location.search).get("capi");   // ?capi=<modo>: demostración
+const azar = (a, b) => a + Math.random() * (b - a);
+
+// Mapa de paso: sale de la maqueta misma (antes de hornearla), así respeta cualquier área o máquina nueva
+const PASO = { c: 0.5, libre: null, alto: null };
+function mapearPaso() {
+  const c = PASO.c, x0 = PASO.x0 = medidas.cx - medidas.w / 2 - 5, z0 = PASO.z0 = -medidas.d / 2 - 4, n = PASO.n = Math.ceil((medidas.w + 10) / c), m = PASO.m = Math.ceil((Math.max(medidas.d / 2 + 4, PER.z + 5) - z0) / c);
+  PASO.libre = new Uint8Array(n * m).fill(1); PASO.alto = new Float32Array(n * m);
+  const marcar = (xa, xb, za, zb, f) => { for (let j = Math.max(0, Math.floor((za - z0) / c)); j <= Math.min(m - 1, Math.floor((zb - z0) / c)); j++) for (let i = Math.max(0, Math.floor((xa - x0) / c)); i <= Math.min(n - 1, Math.floor((xb - x0) / c)); i++) f(j * n + i); };
+  const tapar = (xa, xb, za, zb, r) => marcar(xa - r, xb + r, za - r, zb + r, (k) => (PASO.libre[k] = 0)), subir = (xa, xb, za, zb, y) => marcar(xa, xb, za, zb, (k) => (PASO.alto[k] = Math.max(PASO.alto[k], y)));
+  planta.updateMatrixWorld(true); const b = new THREE.Box3();
+  (function ver(o) {
+    if (!o.visible) return;
+    if (o.isMesh && !o.isInstancedMesh && o !== piso) {
+      if (o.geometry.type === "TubeGeometry") { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 4) { _v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); subir(_v.x, _v.x, _v.z, _v.z, 0.5); } }   // la tubería se salta
+      else { b.setFromObject(o); if (b.min.y < 2.2) b.max.y > 0.27 ? tapar(b.min.x, b.max.x, b.min.z, b.max.z, 0.55) : subir(b.min.x, b.max.x, b.min.z, b.max.z, b.max.y); }
+    }
+    o.children.forEach(ver);
+  })(planta);
+  for (const [x, y, z] of hojas) if (y < 1.9) tapar(x, x, z, z, 0.45);
+}
+const celda = (x, z) => { const i = Math.floor((x - PASO.x0) / PASO.c), j = Math.floor((z - PASO.z0) / PASO.c); return i < 0 || j < 0 || i >= PASO.n || j >= PASO.m ? -1 : j * PASO.n + i; };
+const centro = (k) => [PASO.x0 + (k % PASO.n + 0.5) * PASO.c, PASO.z0 + (Math.floor(k / PASO.n) + 0.5) * PASO.c];
+function despejado([xa, za], [xb, zb]) { const l = Math.hypot(xb - xa, zb - za), n = Math.ceil(l / 0.15); for (let i = 1; i <= n; i++) if (!PASO.libre[celda(lerp(xa, xb, i / n), lerp(za, zb, i / n))]) return false; return true; }
+// Recorre todo lo alcanzable desde donde está; «elegir» recibe esas celdas y devuelve el destino
+function trazarPaseo(elegir) {
+  const { n, libre } = PASO, ini = celda(CAPI.x, CAPI.z), de = new Int32Array(libre.length).fill(-1), cola = [ini]; de[ini] = ini;
+  for (let q = 0; q < cola.length; q++) {
+    const k = cola[q], i = k % n;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const s = k + a + b * n; if (i + a < 0 || i + a >= n || s < 0 || s >= libre.length || !libre[s] || de[s] >= 0 || (a && b && (!libre[k + a] || !libre[k + b * n]))) continue;
+      de[s] = k; cola.push(s);
+    }
+  }
+  let k = elegir(cola); const pasos = []; while (k !== ini) { pasos.unshift(centro(k)); k = de[k]; }
+  const r = []; let p = [CAPI.x, CAPI.z]; for (let i = 0; i < pasos.length;) { let j = i; while (j + 1 < pasos.length && j - i < 60 && despejado(p, pasos[j + 1])) j++; r.push(p = pasos[j]); i = j + 1; }   // línea recta mientras se pueda
+  return r;
+}
+const lejania = (k, ps) => { const [x, z] = centro(k); return Math.min(60, ...ps.map((p) => Math.hypot(p[0] - x, p[1] - z))); };
+
+function construirCapi() {
+  const g = CAPI.g = grupo(planta, CAPI.x, CAPI.z, true), pelaje = M(0xa9743f, { roughness: 0.95 }), hocico = M(0x7b5230, { roughness: 0.95 }), oscuro = M(0x3a271b, { roughness: 0.6 }), rosa = M(0xe89a8a), naranja = M(0xff9a1f, { roughness: 0.55, emissive: 0x7a3a00, emissiveIntensity: 0.25 });
+  const bloque = (p, w, h, d, r, m, x, y, z) => pon(p, new RoundedBoxGeometry(w, h, d, 6, r), m, x, y, z);
+  const c = CAPI.cuerpo = new THREE.Group(); g.add(c); c.rotation.order = "YXZ";
+  bloque(c, 1.06, 0.96, 1.8, 0.45, pelaje, 0, 0, -0.08); esfera(c, 0.09, hocico, 0, 0.1, -0.97);
+  const h = CAPI.cabeza = new THREE.Group(); h.position.set(0, 0.3, 0.72); c.add(h);
+  bloque(h, 0.74, 0.7, 0.8, 0.3, pelaje, 0, 0.2, 0.2); bloque(h, 0.62, 0.52, 0.56, 0.2, pelaje, 0, 0.1, 0.56); bloque(h, 0.5, 0.36, 0.2, 0.1, hocico, 0, 0.16, 0.79);
+  for (const k of [-1, 1]) {
+    esfera(h, 0.035, oscuro, k * 0.1, 0.22, 0.885); esfera(h, 0.09, pelaje, k * 0.27, 0.56, 0); esfera(h, 0.055, hocico, k * 0.275, 0.575, 0.055); const r = esfera(h, 0.07, rosa, k * 0.305, 0.1, 0.56); r.scale.set(0.35, 0.8, 1.1);
+  }
+  CAPI.ojos = [-1, 1].map((k) => { const o = new THREE.Group(); o.position.set(k * 0.325, 0.36, 0.42); h.add(o); esfera(o, 0.082, oscuro, 0, 0, 0); esfera(o, 0.028, new THREE.MeshBasicMaterial({ color: 0xffffff }), k * 0.045, 0.035, 0.05); return o; });
+  const b = pon(h, new THREE.TorusGeometry(0.1, 0.02, 8, 16, Math.PI), oscuro, 0, 0.03, 0.83); b.rotation.z = Math.PI;   // sonrisa
+  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const p = new THREE.Group(); p.position.set(x * 0.31, -0.3, z > 0 ? 0.5 : -0.66); c.add(p); pon(p, new THREE.CapsuleGeometry(0.15, 0.22, 5, 12), pelaje, 0, -0.14, 0); bloque(p, 0.27, 0.15, 0.36, 0.07, hocico, 0, -0.39, 0.05); p.userData.delante = z > 0; p.userData.k = x; CAPI.patas.push(p); }
+  const f = CAPI.fruta = new THREE.Group(); g.add(f); esfera(f, 0.19, naranja, 0, 0.16, 0); const hoja = esfera(f, 0.08, verde, 0.07, 0.36, 0); hoja.scale.set(1.3, 0.3, 0.7);   // la mandarina que lleva en la cabeza
+  // Sombra propia, pintada: así no obliga a recalcular la de toda la planta en cada paso
+  g.traverse((o) => (o.castShadow = false));
+  const mancha = document.createElement("canvas"); mancha.width = mancha.height = 64; { const q = mancha.getContext("2d"), d = q.createRadialGradient(32, 32, 4, 32, 32, 32); d.addColorStop(0, "rgba(0,0,0,.42)"); d.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = d; q.fillRect(0, 0, 64, 64); }
+  CAPI.sombra = pon(g, new THREE.PlaneGeometry(2, 2.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(mancha), transparent: true, depthWrite: false }), 0, 0.03, 0, false); CAPI.sombra.rotation.x = -Math.PI / 2;
+  // Corazones y «z» que suben
+  const dibujo = (pinta) => { const l = document.createElement("canvas"); l.width = l.height = 64; pinta(l.getContext("2d")); const t = new THREE.CanvasTexture(l); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  CAPI.tex = { amor: dibujo((q) => { q.fillStyle = "#ff5c7a"; q.beginPath(); q.moveTo(32, 56); q.bezierCurveTo(-8, 30, 8, 4, 32, 20); q.bezierCurveTo(56, 4, 72, 30, 32, 56); q.fill(); }), zzz: dibujo((q) => { q.fillStyle = "#7aa7d9"; q.font = "700 52px system-ui,sans-serif"; q.textAlign = "center"; q.fillText("z", 32, 46); }) };
+  for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })); s.visible = false; s.userData.t0 = -9; planta.add(s); CAPI.notas.push(s); }
+  const hit = pon(g, new THREE.BoxGeometry(2, 2.2, 2.8), blanco, 0, 1.1, 0.1, false); hit.visible = false; hit.userData.capi = true; clicables.push(hit);
+  CAPI.et = etiqueta("", new THREE.Vector3(), "capi");
+  // Sale de la plaza, o de la celda libre más cercana
+  let mejor = -1, d = 1e9; PASO.libre.forEach((l, k) => { if (!l) return; const [x, z] = centro(k), e = Math.hypot(x - CAPI.x, z - CAPI.z); if (e < d) { d = e; mejor = k; } }); [CAPI.x, CAPI.z] = centro(mejor);
+}
+const CAPI_DURA = { olfatea: [2.5, 4.5], sienta: [3, 6], panza: [4, 6.5], cola: [2.2, 3], salta: [1.6, 2.4], duerme: [9, 14], saluda: [2.5, 2.5], mimo: [2.6, 2.6], mira: [6, 10] };
+function capiHace(modo, t) { CAPI.modo = modo; CAPI.t0 = t; CAPI.dur = CAPI_DURA[modo] ? azar(...CAPI_DURA[modo]) : 1e9; CAPI.nota = t + 0.15; }
+function capiPasea(t) {
+  // Casi siempre busca el rincón que lleva más tiempo sin visitar; a veces va a ver al agente que trabaja o a la oficina
+  const activo = Object.values(puestos).filter((a) => a.estado === "trabajando"), u = Math.random(), meta = activo.length && u < 0.4 ? activo[Math.floor(Math.random() * activo.length)] : u > 0.88 ? PER : null;
+  CAPI.camino = trazarPaseo((l) => {
+    const al = Array.from({ length: meta ? 400 : 14 }, () => l[Math.floor(Math.random() * l.length)]);
+    return al.reduce((a, b) => (meta ? lejania(b, [[meta.x, meta.z]]) < lejania(a, [[meta.x, meta.z]]) : lejania(b, CAPI.visto) > lejania(a, CAPI.visto)) ? b : a);
+  });
+  CAPI.mirar = meta; CAPI.luego = meta ? "mira" : null; capiHace(Math.random() < 0.3 ? "corre" : "anda", t);
+  const f = CAPI.camino.at(-1); if (f) { CAPI.visto.push(f); if (CAPI.visto.length > 8) CAPI.visto.shift(); }
+}
+const capiFesteja = () => { if (CAPI.g && !quieto && CAPI.modo !== "mimo") capiHace("salta", reloj); };
+function consentirCapi() { CAPI.mimos++; CAPI.sobre = 0; capiHace("mimo", reloj); }
+function capiNota(tipo, t) {
+  const s = CAPI.notas.find((n) => !n.visible); if (!s) return;
+  s.material.map = CAPI.tex[tipo]; s.material.needsUpdate = true; s.visible = true; s.userData.t0 = t; s.userData.o = [CAPI.x + Math.sin(CAPI.yaw) * 0.8 + azar(-0.5, 0.5), CAPI.alto + 1.9, CAPI.z + Math.cos(CAPI.yaw) * 0.8 + azar(-0.5, 0.5)];
+}
+function animarCapi(t, dt) {
+  if (!CAPI.g) return false;
+  const C = CAPI, s = Math.sin, forzado = CAPI_TEXTO[CAPI_FORZADO] && !["anda", "corre"].includes(CAPI_FORZADO);
+  if (forzado) { if (C.modo !== CAPI_FORZADO) capiHace(CAPI_FORZADO, t); }
+  else if (!quieto) {
+    if (C.sobre && !["saluda", "mimo"].includes(C.modo) && t - C.sobre < 6) { C.pausa = C.camino.length && ["anda", "corre"].includes(C.modo) ? C.modo : null; capiHace("saluda", t); }
+    if (t - C.t0 > C.dur && !(C.modo === "saluda" && C.sobre && t - C.sobre < 6)) {
+      if (C.camino.length) capiHace(C.pausa || "anda", t);   // lo interrumpieron: sigue su camino
+      else if (Math.random() < 0.3 && !["duerme", "mira"].includes(C.modo)) capiHace(["cola", "salta", "panza", "olfatea"][Math.floor(Math.random() * 4)], t);
+      else capiPasea(t);
+    }
+  }
+  let m = C.modo, q = t - C.t0; const gira = (meta, v) => (C.yaw += Math.atan2(Math.sin(meta - C.yaw), Math.cos(meta - C.yaw)) * Math.min(1, dt * v));
+  if (m === "anda" || m === "corre") {
+    let queda = (m === "corre" ? 5.6 : 2.1) * dt; C.paso += queda * (m === "corre" ? 2.3 : 4.2);
+    while (queda > 0 && C.camino.length) { const [x, z] = C.camino[0], dx = x - C.x, dz = z - C.z, d = Math.hypot(dx, dz); if (d > 0.05) gira(Math.atan2(dx, dz), m === "corre" ? 11 : 6); if (d <= queda) { C.x = x; C.z = z; queda -= d; C.camino.shift(); } else { C.x += dx / d * queda; C.z += dz / d * queda; queda = 0; } }
+    if (!C.camino.length) { const u = Math.random(); capiHace(C.luego || (u < 0.22 ? "olfatea" : u < 0.42 ? "sienta" : u < 0.58 ? "panza" : u < 0.74 ? "cola" : u < 0.92 ? "salta" : "duerme"), t); C.luego = null; m = C.modo; q = 0; }
+  } else if (m === "saluda" || m === "mimo") gira(esf.theta, 7); else if (m === "mira" && C.mirar) gira(Math.atan2(C.mirar.x - C.x, C.mirar.z - C.z), 4); else if (m === "cola" && !quieto) C.yaw += dt * 7.5;
+
+  // Pose: altura, cabeceo (rx), vuelta (rz), cabeza [x, y, z], patas y ojos
+  const anda = m === "anda", corre = m === "corre", sentado = ["sienta", "mira", "saluda"].includes(m), brinco = m === "salta" ? Math.abs(s(q * 6)) * 0.75 : m === "mimo" ? Math.abs(s(q * 7)) * 0.28 : m === "cola" ? Math.abs(s(q * 9)) * 0.12 : corre ? Math.abs(s(C.paso)) * 0.26 : anda ? Math.abs(s(C.paso)) * 0.04 : 0;
+  const meta = { y: 0.8, rx: 0, rz: 0, cx: 0, cy: 0, cz: 0, sen: sentado ? 1 : 0, echa: 0, ojo: 1, suelta: 0 };
+  if (sentado) { meta.rx = -0.42; meta.y = 0.84; meta.cx = 0.3; meta.cy = m === "sienta" ? s(t * 0.7) * 0.5 : 0; meta.cz = m === "sienta" ? 0 : s(t * 2.2) * 0.16; }
+  if (m === "olfatea") { meta.cx = 0.62 + s(t * 11) * 0.05; meta.cy = s(t * 1.6) * 0.45; meta.rx = 0.07; }
+  if (m === "panza") { meta.rz = Math.PI + s(t * 3.2) * 0.28; meta.y = 0.5; meta.cx = -0.15; meta.suelta = 1; }
+  if (m === "duerme") { meta.y = 0.5 + s(t * 1.6) * 0.015; meta.echa = 1; meta.cx = 0.22; meta.ojo = 0.1; }
+  if (m === "mimo") { meta.ojo = 0.14; meta.cz = s(t * 6) * 0.2; meta.cx = -0.15; }
+  if (m === "cola") { meta.cy = 0.75; } if (m === "salta") { meta.cx = -0.2; meta.cz = s(q * 6) * 0.14; } if (anda) meta.cx = s(C.paso * 2) * 0.04; if (corre) meta.rx = s(C.paso * 2) * 0.12;
+  const p = (C.pose ??= { ...meta }), k = quieto ? 1 : Math.min(1, dt * 7); for (const c in p) p[c] += (meta[c] - p[c]) * k;
+  const suelo = PASO.alto[celda(C.x, C.z)] || 0; C.alto += (suelo - C.alto) * Math.min(1, dt * 12);
+  C.g.position.set(C.x, C.alto, C.z); C.g.rotation.y = C.yaw; C.cuerpo.position.y = p.y + (quieto ? 0 : brinco); C.cuerpo.rotation.set(p.rx, 0, p.rz); C.cabeza.rotation.set(p.cx, p.cy, p.cz);
+  for (const [i, f] of C.patas.entries()) {
+    const d = f.userData.delante, fase = corre ? (d ? 0 : 2.2) : i === 0 || i === 3 ? 0 : Math.PI, zanca = anda ? 0.5 : corre ? 0.85 : 0, pateo = m === "panza" && !quieto ? s(t * 8 + i * 1.7) * 0.4 : brinco > 0.15 && !corre ? 0.35 : 0;
+    f.rotation.x = s(C.paso * 2 + fase) * zanca + pateo * (d ? -1 : 1) + p.sen * (d ? 0.42 : -0.95) + p.echa * (d ? -1.45 : -1.4); f.rotation.z = 0; f.scale.y = 1 + p.sen * (d ? 0.5 : 0);
+    if (i === 1 && m === "saluda" && !quieto) { f.rotation.x = -1.5; f.rotation.z = 0.35 + s(t * 11) * 0.35; f.scale.y = 1; }
+  }
+  const parpadeo = !quieto && t % 3.7 < 0.12 ? 0.1 : p.ojo; for (const o of C.ojos) o.scale.y = parpadeo;
+  // La mandarina va en equilibrio sobre la cabeza; panza arriba la deja a un lado
+  C.cuerpo.updateMatrix(); C.cabeza.updateMatrix(); _a.set(0, 0.53, 0.14).applyMatrix4(C.cabeza.matrix).applyMatrix4(C.cuerpo.matrix); const kf = sube(p.suelta, 0, 0.6); C.fruta.position.set(lerp(_a.x, 1.15, kf), lerp(_a.y + (m === "salta" ? brinco * 0.25 : 0), 0.02, kf), lerp(_a.z, 0.8, kf)); C.fruta.rotation.set((p.rx + p.cx) * (1 - kf), 0, p.cz * (1 - kf));
+  C.sombra.material.opacity = 1 - Math.min(0.6, brinco * 0.8); C.sombra.position.y = 0.03;
+  if (!quieto && t > C.nota && (m === "mimo" || m === "saluda" || m === "duerme")) { capiNota(m === "duerme" ? "zzz" : "amor", t); C.nota = t + (m === "mimo" ? 0.3 : m === "saluda" ? 0.9 : 1.3); }
+  for (const n of C.notas) if (n.visible) { const e = (t - n.userData.t0) / 1.7; if (e >= 1) { n.visible = false; continue; } const [x, y, z] = n.userData.o; n.position.set(x + s(e * 6) * 0.12, y + e * 1.5, z); n.scale.setScalar(0.3 + sube(e, 0, 0.25) * 0.35); n.material.opacity = 1 - sube(e, 0.55, 1); }
+  const ver = C.sobre || m === "mimo"; C.et.el.classList.toggle("on", !!ver); if (ver) { C.et.pos.set(C.x, C.alto + 3.3, C.z); const txt = `Capi · ${CAPI_TEXTO[m]}`; if (C.et.el.textContent !== txt) C.et.el.textContent = txt; }
+  return !quieto && !["sienta", "duerme", "mira"].includes(m);
+}
+
 // Ficha de EVI al hacer clic en el orbe
 function mostrarEvi() {
-  seleccionado = null; modoFoco(false);
-  const enCurso = (estado?.activas || []).filter((t) => (t.usuario || "").startsWith("EVI"));
+  seleccionado = null; modoFoco(false); $("detCab").innerHTML = ""; verFicha("ficha"); $("detTabs").hidden = true;
+  const enCurso = (estado?.activas || []).filter((t) => (t.usuario || "").startsWith("EVI") && !esLlamado(t));
   const conectado = performance.now() - orbe.ultimo < 4000;
   $("detCuerpo").innerHTML = `<div class="pre">Centro de la planta</div>
     <div style="display:flex;gap:8px;align-items:center"><h3>🟢 EVI</h3><span class="pill ${conectado ? "verde" : ""}">${conectado ? esc(ORBE_TEXTO[orbe.estado] === "escribiendo…" ? "Escribiendo" : ORBE_TEXTO[orbe.estado]) : "Chat cerrado"}</span></div>
-    <p>Recibe los pedidos en el chat y los reparte entre los agentes. Cada encargo sale de aquí como una luz verde hasta la máquina del agente.</p>
+    <p>Recibe los pedidos en el chat y los reparte entre los agentes. Cada encargo sale de aquí como una luz verde hasta la máquina del agente. Si el tech-lead llama a otro, sale de su máquina una luz naranja.</p>
     <p><b style="color:var(--texto)">Conversando con:</b> ${conectado && orbe.quien ? esc(orbe.quien) : "nadie ahora"}</p>
     <p><b style="color:var(--texto)">Mensajes vistos aquí:</b> ${orbe.mensajes}${orbe.ultimoMensaje ? ` · el último a las ${new Date(orbe.ultimoMensaje).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}` : ""}</p>
     <p><b style="color:var(--texto)">Encargos en curso:</b> ${enCurso.length ? enCurso.map((t) => `${esc(corto(t.agente))} (${esc(t.proyecto)})`).join(", ") : "ninguno"}</p>
     ${orbe.ultimoEncargo ? `<p><b style="color:var(--texto)">Último encargo:</b> ${esc(orbe.ultimoEncargo)}</p>` : ""}
     <p><a href="../" target="evi-chat">Abrir el chat de EVI →</a></p>`;
-  $("detalle").dataset.evi = "1";
+  $("detalle").dataset.evi = "1"; delete $("detalle").dataset.persona;
   $("detalle").classList.add("on"); ponerDesp();
   pintarTabla(); pintarMapa();
 }
 
 // ---------- encendido: libre → viaja el encargo → trabaja → destello (o rojo si falla) → libre
 const seg = () => performance.now() / 1000, VIAJE = 2.6, encendido = new THREE.Color(VERDE), rojo = new THREE.Color(ROJO), apagado = new THREE.Color(), _c = new THREE.Color();
-function poner(a, fase) { a.fase = fase; a.t0 = seg(); rotularAgente(a); }
+function poner(a, fase) { a.fase = fase; a.t0 = seg(); rotularAgente(a); if (!a.llamado && estado) reaccionar(fase); if (fase === "listo") capiFesteja(); }
 // El nombre de un agente aparece solo si trabaja (o acaba de terminar o fallar), si está elegido o al pasar el puntero
 let sobre = null;
-function rotularAgente(a) { a.et.el.className = `et agente ${a.estado}${a.fase !== "apagado" ? " viva" : ""}${a.id === seleccionado ? " sel" : ""}${a.id === sobre ? " sobre" : ""}`; }
+function rotularAgente(a) { a.et.el.className = `et agente ${a.estado}${a.fase !== "apagado" ? " viva" : ""}${a.llamado && a.fase !== "apagado" ? " llamado" : ""}${a.id === seleccionado ? " sel" : ""}${a.id === sobre ? " sobre" : ""}`; }
 function pasarSobre(id) { if (id === sobre) return; const antes = puestos[sobre]; sobre = id; for (const a of [antes, puestos[id]]) if (a) rotularAgente(a); }
 let primera = true;
 function sincronizarMaquinas(todos) {
   for (const a of Object.values(puestos)) {
     const e = todos[a.id], antes = a.estado; a.estado = e?.estado || "libre";
+    const llamado = a.estado === "trabajando" ? !!e.tareas?.some(esLlamado) && prepararLlamado(a) : a.llamado, nuevo = llamado && !a.llamado; a.llamado = llamado; a.fin = e?.ultima?.fin || 0;
     rotularAgente(a);
-    if (a.estado === "trabajando" && antes !== "trabajando") {
+    if (a.estado === "trabajando" && (antes !== "trabajando" || nuevo)) {
       poner(a, primera ? "trabajando" : "viaje"); if (!primera) { onda(); if (siguiendo) seleccionar(a.id); }
     } else if (antes === "trabajando" && a.estado !== "trabajando") {
       const enc = encargos?.find((x) => corto(x.agente) === a.id), fallo = a.estado === "perdida" || (enc && ["error", "cancelado"].includes(enc.estado) && estado.ahora - (enc.fin || 0) < 60);
@@ -721,9 +1138,18 @@ function sincronizarMaquinas(todos) {
   if (estado) primera = false;
   if (siguiendo && !Object.values(puestos).some((a) => a.estado === "trabajando")) { if (seleccionado && seg() > finSeguir) seleccionar(null); } else finSeguir = seg() + 6;
 }
+// Un encargo que falló también queda como «terminó» en /estado: se reconoce por el encargo que cerró a la misma hora
+const AZUL_DURA = 60;   // segundos que el marco queda azul al terminar; luego vuelve a verde
+function perimetroDe(a) {
+  if (a.estado === "trabajando") return a.llamado ? "llamado" : "activo";
+  if (a.fase === "falla" || a.estado === "perdida") return "falla";
+  if (a.estado !== "termino") return "reposo";
+  const enc = encargos?.find((x) => corto(x.agente) === a.id); return enc && ["error", "cancelado"].includes(enc.estado) && Math.abs((enc.fin || 0) - a.fin) < 120 ? "falla" : estado.ahora - a.fin < AZUL_DURA ? "listo" : "reposo";
+}
 function animarMaquinas(t, dt) {
   let viva = false; const noche = temaActual() === "oscuro";
   for (const a of Object.values(puestos)) {
+    tenir(a.per, perimetroDe(a), dt);
     if (a.fase === "viaje" && seg() - a.t0 > VIAJE) poner(a, "trabajando");
     if ((a.fase === "listo" && seg() - a.t0 > 3.4) || (a.fase === "falla" && seg() - a.t0 > 5.5)) poner(a, "apagado");
     const q = seg() - a.t0, f = a.fase, meta = f === "trabajando" ? 1 : f === "listo" ? 1 - sube(q, 0.7, 3.2) : f === "falla" ? 1 - sube(q, 3.8, 5.3) : 0;
@@ -733,8 +1159,13 @@ function animarMaquinas(t, dt) {
     a.rojo += ((f === "falla" ? 1 : 0) - a.rojo) * Math.min(1, dt * 6); if (!quieto && f !== "falla") a.giro += dt * a.n * 1.5;
     const pulso = f === "falla" && !quieto ? 0.65 + 0.35 * Math.sin(q * 7) : 1, destello = f === "listo" ? Math.max(0, 1 - q / 0.9) : 0;
     a.c.color.copy(apagado).lerp(_c.copy(encendido).lerp(rojo, a.rojo), a.n * pulso); a.c.emissive.copy(a.rojo > 0.5 ? rojo : encendido); a.c.emissiveIntensity = a.n * pulso * (noche ? 0.75 : 0.22) + destello * 1.1;
-    const k = Math.min(1, q / VIAJE), u = a.tubo.uniforms; u.cab.value = f === "viaje" ? k : 1; u.lleno.value = f === "viaje" ? 1 : a.n * (1 - a.rojo); u.t.value = t; a.luz.visible = u.lleno.value > 0.01;
-    a.paq.visible = f === "viaje"; if (a.paq.visible) { a.curva.getPointAt(k, a.paq.position); a.paq.position.y = 0.5; }
+    // Encargo directo: luz verde desde EVI. Llamado por el tech-lead: luz naranja desde su máquina, y al terminar vuelve con el resultado
+    const k = Math.min(1, q / VIAJE), via = a.llamado ? a.naranja : a, otra = a.llamado ? a : a.naranja, u = via.tubo.uniforms, vuelve = a.llamado && f === "listo" && q < VIAJE && !quieto;
+    u.cab.value = f === "viaje" ? k : 1; u.lleno.value = f === "viaje" || vuelve ? 1 : a.n * (1 - a.rojo); u.t.value = vuelve ? -t : t; via.luz.visible = u.lleno.value > 0.01;
+    via.flechas.visible = via.luz.visible && !(vuelve && Object.values(puestos).some((o) => o !== a && o.llamado && o.fase === "trabajando"));   // ida y vuelta por el mismo carril: la vuelta la cuenta la bolita
+    if (otra) otra.luz.visible = otra.flechas.visible = false;
+    if (via.flechas.visible) moverFlechas(via, t, u.lleno.value, u.cab.value, vuelve, a.llamado ? (noche ? 0xffd9a8 : 0xa83a00) : (noche ? 0xc4ffd6 : 0x075c27));
+    a.paq.visible = f === "viaje" || vuelve; if (a.paq.visible) { via.curva.getPointAt(vuelve ? 1 - k : k, a.paq.position); a.paq.position.y += 0.18; a.paq.material.color.set(a.llamado ? 0xff922b : 0x35d16f); a.paq.scale.setScalar(a.llamado ? 1.25 : 1); }
     a.vapores.visible = a.n > 0.02 && !quieto; if (a.vapores.visible) for (const v of a.vapores.children) { const [x, y, z, f0] = v.userData.o, h = (f0 + t * 0.22) % 1; v.position.set(x + h * 0.7, y + h * 2.2, z - h * 0.4); v.scale.setScalar(0.18 + h * 0.55); v.material.opacity = a.n * (1 - a.rojo) * 0.7 * Math.sin(Math.PI * h); }
     a.anima(t);
   }
@@ -746,7 +1177,7 @@ let viejoTema;
 function temaEscena(nombre) {
   const o = nombre === "oscuro"; escena.background = new THREE.Color(o ? 0x0f1115 : 0xeef2f7);
   cielo.color.set(o ? 0xb9c9e0 : 0xffffff); cielo.groundColor.set(o ? 0x1a222d : 0xcdd8e6); cielo.intensity = o ? 1.05 : 2.1; sol.intensity = o ? 0.7 : 1.35; relleno.intensity = o ? 0.35 : 0.8;
-  blanco.color.set(o ? 0x5d6875 : 0xffffff); gris.color.set(o ? 0x46505c : 0xe3e8ef); losa.color.set(o ? 0x2b333d : 0xf7f9fb); apagado.set(o ? 0x3b4450 : 0xd5dde7); ventana.emissiveIntensity = o ? 0.75 : 0; borde.emissiveIntensity = o ? 0.35 : 0; plataforma.color.set(o ? 0x20262f : 0xe3e9f0);
+  blanco.color.set(o ? 0x5d6875 : 0xffffff); gris.color.set(o ? 0x46505c : 0xe3e8ef); losa.color.set(o ? 0x2b333d : 0xf7f9fb); apagado.set(o ? 0x3b4450 : 0xd5dde7); ventana.emissiveIntensity = o ? 0.75 : 0; plataforma.color.set(o ? 0x20262f : 0xe3e9f0);
   for (const a of Object.values(puestos)) for (const m of a.claros) m.color.copy(blanco.color);
   if (piso) { piso.material.color.set(o ? 0 : 0x3a5275); piso.material.opacity = o ? 0.5 : 0.2; }
   dibujarPantalla(); sombras = true;
@@ -783,12 +1214,12 @@ function ajustar() {
   renderer.setSize(w, h); ponerDesp(); desp = despMeta; encuadre(); sombras = true;
 }
 addEventListener("resize", ajustar);
-function ponerDesp() { despMeta = !ancha() ? 0 : $("detalle").classList.contains("on") && contenedor.clientWidth > 1250 ? 350 : 190; if (!ancha() && orbe.nucleo && contenedor.clientWidth) encuadre(); }
+function ponerDesp() { despMeta = !ancha() ? 0 : $("detalle").classList.contains("on") && contenedor.clientWidth > 1250 ? ($("detalle").classList.contains("ancho") ? 490 : 350) : 190; if (!ancha() && orbe.nucleo && contenedor.clientWidth) encuadre(); }
 function modoFoco(si) {
   $("foco").classList.toggle("on", si); capaEt.classList.toggle("foco", si); controles.mouseButtons.LEFT = si ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN; controles.touches.ONE = si ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN; controles.mouseButtons.RIGHT = si ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
 }
 function acercarPuesto(p) { modoFoco(true); volar({ x: p.x, y: 2, z: p.z, zoom: Math.min(controles.maxZoom, 46 / ppu), pol: 1.08 }); }
-function vistaGeneral(suave = true) { modoFoco(false); volar({ x: medidas.cx + 5, y: 0, z: 5, zoom: 1,   // un poco arriba: abajo están el seguimiento y el minimapa
+function vistaGeneral(suave = true) { modoFoco(false); volar({ x: medidas.cx + 5, y: 0, z: 5, zoom: 1,   // un poco arriba: abajo está el minimapa
     az: AZ0, corto: true, pol: POL0 }, suave ? 1300 : 1); }
 function encuadrarSede(s) { const lado = (s.x1 - s.x0 + s.z1 - s.z0) * 0.707; modoFoco(false); volar({ x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, zoom: Math.max(1, Math.min(controles.maxZoom, (contenedor.clientWidth - 420) / ppu / (lado + 8))) }); }
 function girar(d) {   // pulsaciones seguidas se acumulan, sin cortar un vuelo en curso
@@ -806,7 +1237,7 @@ renderer.domElement.addEventListener("wheel", () => { if (siguiendo) seguir(fals
 const enOrden = () => { const l = agentesArea().map((a) => a.id).filter((id) => puestos[id]); return [...l.filter((i) => puestos[i].estado === "trabajando"), ...l.filter((i) => puestos[i].estado !== "trabajando")]; };
 function pasar(d) { const l = enOrden(); if (l.length) { seguir(false); const i = l.indexOf(seleccionado); seleccionar(l[i < 0 ? (d > 0 ? 0 : l.length - 1) : (i + d + l.length) % l.length]); } }
 addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if ($("dlgEncargos").open || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase(), enMapa = document.body.classList.contains("vista-mapa");
   if (k === "arrowright") pasar(1); else if (k === "arrowleft") pasar(-1); else if (k === "escape") { seguir(false); seleccionar(null); if (!enMapa) vistaGeneral(); } else if (!enMapa && k === "q") girar(-Math.PI / 4); else if (!enMapa && k === "e") girar(Math.PI / 4); else return;
   e.preventDefault();
@@ -822,7 +1253,9 @@ function pintarMini() {
   mg.setTransform(dpr, 0, 0, dpr, 0, 0); mg.clearRect(0, 0, MW, MH); mg.fillStyle = v("--panel2"); mg.strokeStyle = v("--borde"); mg.lineWidth = 1; for (const d of Object.values(sedes)) { marco((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2, d.x1 - d.x0, d.z1 - d.z0); mg.stroke(); }
   for (const b of bloques) { marco(b.cx, b.cz, b.w, b.d); mg.fill(); mg.stroke(); }
   for (const a of Object.values(puestos)) { marco(a.x, a.z, 6, 5); mg.fillStyle = a.fase === "falla" ? v("--mal") : a.estado === "trabajando" ? v("--ok") : v("--linea"); mg.fill(); if (a.id === seleccionado) { mg.strokeStyle = v("--texto"); mg.lineWidth = 2; mg.stroke(); } }
+  marco(PER.x, PER.z, 8.2, 6.6); mg.fillStyle = v("--panel2"); mg.fill(); mg.strokeStyle = v("--borde"); mg.lineWidth = 1; mg.stroke(); mg.fillStyle = v("--azul"); mg.beginPath(); mg.arc(...P(PER.x, PER.z), 2.5, 0, 7); mg.fill();
   mg.fillStyle = v("--verde"); mg.beginPath(); mg.arc(...P(0, 0), 4, 0, 7); mg.fill();
+  if (CAPI.g) { mg.fillStyle = "#c98b4e"; mg.beginPath(); mg.arc(...P(CAPI.x, CAPI.z), 2.5, 0, 7); mg.fill(); }
   // Lo que se ve ahora
   const [tx, ty] = P(controles.target.x, controles.target.z), w = (ancha() ? contenedor.clientWidth - 380 : contenedor.clientWidth) / ppu / camara.zoom * s, h = contenedor.clientHeight / ppu / camara.zoom / Math.max(0.3, Math.cos(esf.phi)) * s * 0.8;
   mg.strokeStyle = v("--verde"); mg.lineWidth = 1.5; if (w < MW * 0.9) mg.strokeRect(tx - w / 2, ty - h / 2, w, h);
@@ -832,6 +1265,7 @@ mini.onclick = (e) => {
   const co = Math.cos(esf.theta), se = Math.sin(esf.theta), x = medidas.cx + mx * co + my * se, z = -mx * se + my * co; seguir(false);
   const a = Object.values(puestos).find((p) => Math.abs(p.x - x) < 4 && Math.abs(p.z - z) < 3.6);
   if (a) return seleccionar(a.id);
+  if (Math.abs(PER.x - x) < 4.2 && Math.abs(PER.z - z) < 3.4) return mostrarPersona();
   if (seleccionado) seleccionar(null, false); modoFoco(false); volar({ x, z, zoom: Math.max(camara.zoom, 1.6) }, 700);
 };
 
@@ -841,24 +1275,27 @@ function bajo(e) {
   // Los nombres dejan pasar el puntero, para poder arrastrar desde encima de ellos; aquí se mira si hay uno debajo
   const et = Object.values(puestos).find((a) => { if (a.et.fuera || !/viva|sel|sobre/.test(a.et.el.className)) return false; const q = a.et.el.getBoundingClientRect(); return q.width && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom; });
   if (et) return { agente: et.id };
-  const r = renderer.domElement.getBoundingClientRect(); puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rayo.setFromCamera(puntero, camara); return rayo.intersectObjects(clicables, false)[0]?.object.userData;
+  const r = renderer.domElement.getBoundingClientRect(); puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rayo.setFromCamera(puntero, camara); const toca = rayo.intersectObjects(clicables, false), capi = toca.find((o) => o.object.userData.capi);
+  // Las cajas de clic de las máquinas son más grandes que ellas: si nada sólido tapa a Capi, gana él
+  if (capi && toca[0] !== capi) { const solido = rayo.intersectObjects(planta.children.filter((o) => o.visible && o !== CAPI.g), true).find((o) => o.object.visible && o.object.isMesh); if (!solido || solido.distance > capi.distance) return capi.object.userData; return toca.find((o) => o !== capi).object.userData; }
+  return toca[0]?.object.userData;
 }
 renderer.domElement.addEventListener("pointerdown", (e) => (abajo = [e.clientX, e.clientY]));
-renderer.domElement.addEventListener("pointermove", (e) => { if (e.buttons) return; const u = bajo(e); renderer.domElement.style.cursor = u ? "pointer" : "grab"; pasarSobre(u?.agente ?? null); });
-renderer.domElement.addEventListener("pointerleave", () => pasarSobre(null));
+renderer.domElement.addEventListener("pointermove", (e) => { if (e.buttons) return; const u = bajo(e); renderer.domElement.style.cursor = u ? "pointer" : "grab"; pasarSobre(u?.agente ?? null); PER.sobre = u?.persona ? PER.sobre || performance.now() : false; CAPI.sobre = u?.capi ? CAPI.sobre || reloj : 0; });
+renderer.domElement.addEventListener("pointerleave", () => { pasarSobre(null); PER.sobre = false; CAPI.sobre = 0; });
 renderer.domElement.addEventListener("pointerup", (e) => {
   if (e.button || !abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5) return;
-  const u = bajo(e); if (u) { seguir(false); u.orbe ? mostrarEvi() : seleccionar(u.agente); }
+  const u = bajo(e); if (u?.capi) return consentirCapi(); if (u) { seguir(false); u.orbe ? mostrarEvi() : u.persona ? mostrarPersona() : seleccionar(u.agente); }
 });
 
 // Se dibuja solo lo necesario: fluido al mover la cámara, menos cuadros si todo está en reposo
-let ultimo = 0, reloj = 0, cuadros = 0, viva = false;
+let ultimo = 0, reloj = 0, cuadros = 0, viva = false, capiMueve = false;
 renderer.setAnimationLoop((ahora) => {
   if (!orbe.nucleo || document.body.classList.contains("vista-mapa")) return;
   const pasado = ahora - ultimo, cam = vuelo || ahora - toque < 600 || Math.abs(desp - despMeta) > 0.5;
-  if (pasado < (cam ? 12 : viva ? 24 : 45)) return;
+  if (pasado < (cam ? 12 : viva ? 24 : capiMueve ? 30 : 45)) return;
   ultimo = ahora; const dt = Math.min(0.1, pasado / 1000); if (!quieto) reloj += dt;
-  animarVuelo(performance.now()); viva = animarMaquinas(reloj, dt); animarEvi(reloj, dt);
+  animarVuelo(performance.now()); viva = animarMaquinas(reloj, dt); animarEvi(reloj, dt); viva = animarPersona(reloj, dt) || viva; capiMueve = animarCapi(reloj, dt);
   if (desp !== despMeta) { desp = Math.abs(desp - despMeta) < 0.5 ? despMeta : lerp(desp, despMeta, Math.min(1, dt * 6)); encuadre(); }
   if (!vuelo) { const o = controles.target, x = THREE.MathUtils.clamp(o.x, medidas.cx - medidas.w / 2, medidas.cx + medidas.w / 2), z = THREE.MathUtils.clamp(o.z, -medidas.d / 2, medidas.d / 2); camara.position.x += x - o.x; camara.position.z += z - o.z; o.x = x; o.z = z; controles.update(); }
   leerEsf(); relleno.position.setFromSphericalCoords(60, 1.15, esf.theta - 0.5);
@@ -932,7 +1369,7 @@ function pintarTabla() {
 
 function seleccionar(id, mover = true) {
   seleccionado = id;
-  delete $("detalle").dataset.evi;
+  delete $("detalle").dataset.evi; delete $("detalle").dataset.persona;
   const a = agentesArea().find((x) => x.id === id), det = $("detalle");
   if (!a) {
     const abierto = det.classList.contains("on"); det.classList.remove("on"); ponerDesp(); marcarElegido();
@@ -941,9 +1378,11 @@ function seleccionar(id, mover = true) {
   }
   const e = estadoAgentes()[id], [txt, cls] = TEXTO_ESTADO[e?.estado || "libre"];
   const zona = area.zonas.find((z) => z.agentes.includes(a)), previas = (estado?.recientes || []).filter((t) => corto(t.agente) === id).slice(0, 4);
-  $("detCuerpo").innerHTML = `<div class="pre" style="color:${css(colorZona(zona.id))}">${esc(zona.nombre)}</div>
-    <div style="display:flex;gap:8px;align-items:center"><h3>${ICONO[id] || "🤖"} ${esc(id)}</h3><span class="pill ${cls}">${txt}</span></div>
-    <p>${esc(a.descripcion)}</p>
+  $("detCab").innerHTML = `<div class="pre" style="color:${css(colorZona(zona.id))}">${esc(zona.nombre)}</div>
+    <div style="display:flex;gap:8px;align-items:center"><h3>${ICONO[id] || "🤖"} ${esc(id)}</h3><span class="pill ${cls}">${txt}</span></div>`;
+  $("detTabs").hidden = false;
+  if (charla.agente !== id) cambiarAgente(id);
+  $("detCuerpo").innerHTML = `<p>${esc(a.descripcion)}</p>
     ${e?.estado === "trabajando" ? e.tareas.map((t) => `<p><b style="color:var(--texto)">Haciendo:</b> ${esc(t.tarea || "sin descripción")}<br><b style="color:var(--texto)">Repo:</b> ${esc(t.proyecto || "—")}<br>
       <b style="color:var(--texto)">Encargó:</b> ${esc(t.usuario || "—")}${t.maquina ? ` · ${esc(t.maquina)}` : ""}<br><b style="color:var(--texto)">Desde:</b> ${hora(t.inicio)} (hace ${hace(estado.ahora - t.inicio)})</p>`).join("") : `<p><b style="color:var(--texto)">Ahora:</b> ${esc(subtitulo(e))}</p>`}
     ${previas.length ? `<p style="margin-bottom:0"><b style="color:var(--texto)">Última hora:</b></p><ul class="tareas">${previas.map((t) => `<li>${esc(t.tarea || "sin descripción")}<small>${t.estado === "perdida" ? "se perdió" : "terminó"} a las ${hora(t.fin || t.inicio)} · ${esc(t.proyecto)} · ${esc(t.usuario)}</small></li>`).join("")}</ul>` : ""}
@@ -955,6 +1394,177 @@ function seleccionar(id, mover = true) {
   if (p && mover && !document.body.classList.contains("vista-mapa")) acercarPuesto(p);
   pintarTabla(); pintarMapa();
 }
+
+// ================================================================== hablar con un agente y leer sus reportes (motor de encargos de EVI)
+const API = "../encargos/api/", charla = { agente: null, id: null, desde: 0, estado: null, borrador: {}, informes: "" };
+const ficha = () => document.querySelector('#detTabs [aria-selected="true"]')?.dataset.ficha || "ficha";
+function verFicha(cual) {
+  for (const b of $("detTabs").children) b.setAttribute("aria-selected", b.dataset.ficha === cual);
+  $("detCuerpo").hidden = cual !== "ficha"; $("hablar").hidden = cual !== "hablar"; $("reportes").hidden = cual !== "reportes";
+  $("detalle").classList.toggle("ancho", cual !== "ficha"); ponerDesp();
+  if (cual !== "ficha") seguir(false);  // que la cámara no cambie de agente mientras lees o escribes
+  if (cual === "hablar") refrescarCharla(); else if (cual === "reportes") refrescarReportes();
+}
+$("detTabs").onclick = (e) => { const b = e.target.closest("[data-ficha]"); if (b) verFicha(b.dataset.ficha); };
+async function pedir(ruta, cuerpo) {
+  const r = await fetch(API + ruta, cuerpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) } : { cache: "no-store" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || "el motor de encargos no respondió (" + r.status + ")");
+  return j;
+}
+// Markdown básico de los reportes; todo se escapa antes de dar formato
+function md(texto) {
+  const linea = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  return String(texto || "").split(/^```.*$/m).map((parte, i) => {
+    if (i % 2) return `<pre><code>${esc(parte.replace(/^\n|\n$/g, ""))}</code></pre>`;
+    return parte.split(/\n{2,}/).filter((b) => b.trim()).map((b) => {
+      let html = "", lista = false;
+      const cerrar = () => { if (lista) { html += "</ul>"; lista = false; } };
+      if (/^\s*\|.*\|\s*$/m.test(b) && /^\s*\|[\s:|-]+\|\s*$/m.test(b)) return `<pre>${esc(b)}</pre>`;
+      for (const l of b.split("\n")) {
+        const t = l.match(/^#{1,6}\s+(.*)/), v = l.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)/);
+        if (t) { cerrar(); html += `<h4>${linea(t[1])}</h4>`; }
+        else if (v) { if (!lista) { html += "<ul>"; lista = true; } html += `<li>${linea(v[1])}</li>`; }
+        else if (l.trim()) { cerrar(); html += `<p>${linea(l)}</p>`; }
+      }
+      cerrar(); return html;
+    }).join("");
+  }).join("");
+}
+function sinHablar(id) {
+  if (!motor) return "Para hablar con los agentes, abre la fábrica desde EVI (…/fabrica/) como administrador y con el motor de encargos encendido.";
+  if (!motor.agentes) return "El motor de encargos es de una versión anterior: reinícialo para hablar con los agentes.";
+  if (!(id in motor.agentes)) return `Con ${id} todavía no se puede hablar: ${motor.fuera?.[id] || "el motor no lo tiene disponible"}.`;
+  return "";
+}
+function cambiarAgente(id) {
+  const t = $("hablar").querySelector("textarea");
+  if (t && charla.agente) charla.borrador[charla.agente] = t.value;
+  Object.assign(charla, { agente: id, id: null, desde: 0, estado: null, informes: "" });
+  $("hablar").innerHTML = $("reportes").innerHTML = "";
+  if (ficha() === "hablar") refrescarCharla(); else if (ficha() === "reportes") refrescarReportes();
+}
+function formularioNuevo(id) {
+  const escribe = motor.agentes[id], caja = $("hablar");
+  charla.id = null; charla.estado = "nuevo";
+  caja.innerHTML = `<label for="hRepo">Repositorio</label><select id="hRepo"><option value="">Ninguno: solo conversar y leer</option>${motor.repos.map((r) => `<option>${esc(r)}</option>`).join("")}</select>
+    <p id="hModo"></p><label for="hTexto">Mensaje para ${esc(id)}</label><textarea id="hTexto" rows="4" maxlength="4000" placeholder="Qué necesitas…"></textarea>
+    <div class="botones"><button class="principal">Enviar</button></div><p class="aviso" role="status"></p>`;
+  const repo = $("hRepo"), texto = $("hTexto"), enviar = caja.querySelector(".principal"), aviso = caja.querySelector(".aviso");
+  const modo = async () => {
+    const r = repo.value, base = !r || !escribe ? "Lee sin preguntar; cualquier cambio te lo consulta." : "Trabaja en una rama aparte; lo que salga de ella te lo consulta.";
+    $("hModo").textContent = base;
+    if (!r || !escribe) return;
+    try { const j = await pedir("repo?nombre=" + encodeURIComponent(r)); if (repo.value === r && j.sin_commit) $("hModo").textContent = `${base} ⚠ No verá los ${j.sin_commit} archivo(s) sin commit de ${j.rama}.`; } catch { /* sin estado del repo */ }
+  };
+  repo.onchange = modo; modo();
+  texto.value = charla.borrador[id] || "";
+  enviar.onclick = async () => {
+    const t = texto.value.trim();
+    if (t.length < 5) { aviso.textContent = "Escribe qué necesitas."; return; }
+    enviar.disabled = true; aviso.textContent = "Enviando…";
+    try {
+      const j = await pedir("encargos", { agente: id, repo: repo.value, instruccion: t });
+      charla.borrador[id] = ""; texto.value = "";
+      if (charla.agente === id) abrirCharla(j);
+      consultar();
+    } catch (e) { aviso.textContent = "No se pudo enviar: " + e.message; enviar.disabled = false; }
+  };
+}
+function abrirCharla(j) {
+  const caja = $("hablar"), id = charla.agente;
+  Object.assign(charla, { id: j.id, desde: 0, estado: null });
+  caja.innerHTML = `<p class="donde"></p><div class="charla" tabindex="0" aria-label="Conversación con ${esc(id)}"></div><div class="permisos"></div><p class="aviso" role="status"></p>
+    <textarea rows="3" maxlength="4000" aria-label="Respuesta para ${esc(id)}" placeholder="Responde a ${esc(id)}…"></textarea>
+    <div class="botones"><button class="principal">Responder</button><button data-cancelar>Detener</button><button data-cerrar>Cerrar conversación</button></div>`;
+  const texto = caja.querySelector("textarea"), aviso = caja.querySelector(".aviso"), mio = j.id;
+  texto.value = charla.borrador[id] || "";
+  const accion = async (cual, cuerpo) => {
+    try {
+      const r = await pedir(`encargos/${mio}/${cual}`, cuerpo || {});
+      if (charla.id !== mio) return;
+      if (cual === "cerrar") { $("hablar").innerHTML = ""; formularioNuevo(id); $("hablar").querySelector(".aviso").textContent = r.resultado; consultar(); return; }
+      if (cual === "responder") { texto.value = ""; charla.borrador[id] = ""; }
+      refrescarCharla(); consultar();
+    } catch (e) { if (charla.id === mio) aviso.textContent = "No se pudo: " + e.message; }
+  };
+  caja.querySelector(".principal").onclick = () => { const t = texto.value.trim(); t ? accion("responder", { mensaje: t }) : (aviso.textContent = "Escribe tu respuesta."); };
+  caja.querySelector("[data-cancelar]").onclick = () => accion("cancelar");
+  caja.querySelector("[data-cerrar]").onclick = () => accion("cerrar");
+  refrescarCharla();
+}
+// Leer pasa solo; lo que escribe, borra o modifica espera aquí tu autorización
+function pintarPermisos(caja, j) {
+  const lista = j.permisos || [], firma = lista.map((p) => p.id).join();
+  if (caja.dataset.firma === firma) return;
+  caja.dataset.firma = firma;
+  caja.innerHTML = lista.map((p) => `<div class="permiso"><b>¿Autorizas este cambio?</b><div>${esc(p.detalle)}</div><pre>${esc(p.comando)}</pre>
+    <div class="botones"><button class="principal" data-si="${esc(p.id)}">Autorizar</button><button data-no="${esc(p.id)}">No autorizar</button></div></div>`).join("");
+  caja.querySelectorAll("button").forEach((b) => b.onclick = async () => {
+    b.parentElement.querySelectorAll("button").forEach((x) => x.disabled = true);
+    try { await pedir(`encargos/${j.id}/autorizar`, { permiso: b.dataset.si || b.dataset.no, si: !!b.dataset.si }); } catch (e) { b.parentElement.textContent = "No se pudo: " + e.message; }
+  });
+}
+let charlaEnCurso = false;
+async function refrescarCharla() {
+  const id = charla.agente, caja = $("hablar");
+  if (!id || ficha() !== "hablar") return;
+  const no = sinHablar(id);
+  if (no) { caja.innerHTML = `<p>${esc(no)}</p>`; charla.estado = "no"; return; }
+  if (!charla.id) {
+    if (charla.estado === "nuevo") return;
+    let abierta;
+    try { encargos = await pedir("encargos?todos=1"); abierta = encargos.find((x) => x.agente === id && x.estado !== "cerrado"); }
+    catch (e) { if (charla.agente === id) caja.innerHTML = `<p>No pude leer las conversaciones: ${esc(e.message)}</p>`; return; }
+    if (charla.agente !== id || charla.id || charla.estado === "nuevo") return;
+    return abierta ? abrirCharla(abierta) : formularioNuevo(id);
+  }
+  if (charlaEnCurso) return;
+  charlaEnCurso = true;
+  const mio = charla.id;
+  try {
+    const j = await pedir(`encargos/${mio}?desde=${charla.desde}`);
+    if (charla.id !== mio) return;
+    const log = caja.querySelector(".charla"), abajo = log.scrollHeight - log.scrollTop - log.clientHeight < 40, trabaja = ["en cola", "trabajando"].includes(j.estado);
+    log.querySelector(".final")?.remove();
+    for (const e of j.eventos) {
+      const clase = e.tipo === "persona" ? "yo" : e.tipo === "texto" ? "texto-md" : "paso-h";
+      const texto = e.texto.split("\n\nContexto que adjuntó EVI")[0];
+      log.insertAdjacentHTML("beforeend", `<div class="${clase}">${e.tipo === "texto" ? md(texto) : esc(clase === "paso-h" ? "🔧 " + texto.split("\n")[0] : texto)}</div>`);
+      log.lastElementChild.dataset.crudo = texto;
+    }
+    charla.desde = j.total_eventos;
+    if (!trabaja && j.resultado) {  // el último texto llega recortado: se cambia por la respuesta completa
+      const u = log.lastElementChild;
+      if (u?.classList.contains("texto-md") && j.resultado.startsWith(u.dataset.crudo.slice(0, 1400))) u.innerHTML = md(j.resultado);
+      else log.insertAdjacentHTML("beforeend", `<div class="texto-md final">${md(j.resultado)}</div>`);
+    }
+    if (j.eventos.length && abajo || j.estado !== charla.estado) log.scrollTop = log.scrollHeight;
+    caja.querySelector(".donde").textContent = `${j.repo || "Sin repositorio"}${j.rama ? " · rama " + j.rama : ""} · te pregunta antes de cambiar algo${j.commits ? ` · ${j.commits} commit(s)` : ""}`;
+    caja.querySelector(".aviso").textContent = j.estado === "en cola" ? "En cola: espera a que se libere un lugar." : j.permisos?.length ? "Espera tu autorización." : j.estado === "trabajando" ? `Trabajando… ${Math.round(j.duracion_s || 0)} s` : j.estado === "cerrado" ? "Conversación cerrada." : j.estado === "esperando" ? "Te toca: responde o cierra la conversación." : "El turno no terminó. Responde para retomarlo o cierra la conversación.";
+    for (const b of [caja.querySelector(".principal"), caja.querySelector("[data-cerrar]")]) b.disabled = trabaja || j.estado === "cerrado";
+    caja.querySelector("[data-cancelar]").hidden = !trabaja;
+    pintarPermisos(caja.querySelector(".permisos"), trabaja ? j : {});
+    charla.estado = j.estado;
+    if (j.estado === "cerrado") { charla.id = null; formularioNuevo(id); }  // la cerraron desde otro lado (el chat)
+  } catch (e) { if (charla.id === mio) caja.querySelector(".aviso").textContent = "Sin conexión con el motor: " + e.message; }
+  finally { charlaEnCurso = false; }
+}
+async function refrescarReportes() {
+  const id = charla.agente, caja = $("reportes");
+  if (!id || ficha() !== "reportes") return;
+  if (!motor?.agentes) { caja.innerHTML = `<p>${esc(sinHablar(id).replace("hablar con los agentes", "ver los reportes"))}</p>`; return; }
+  try {
+    const lista = await pedir("informes?agente=" + encodeURIComponent(id)), firma = id + lista.map((i) => i.id).join();
+    if (charla.agente !== id || firma === charla.informes) return;  // sin novedades: no se cierran los que estás leyendo
+    const abiertos = new Set([...caja.querySelectorAll("details[open]")].map((d) => d.dataset.id));
+    charla.informes = firma;
+    caja.innerHTML = lista.length ? lista.map((i, k) => `<details data-id="${esc(i.id)}" ${abiertos.has(i.id) || (!abiertos.size && !k) ? "open" : ""}><summary>${i.estado === "error" ? "✖ " : ""}${esc(i.tarea || "Sin descripción")}
+      <small>${new Date(i.fin * 1000).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · ${esc(i.repo || "sin repositorio")} · pidió ${esc(i.pidio)}${i.commits ? ` · ${i.commits} commit(s)` : ""}${i.rama ? `<br>${esc(i.rama)}` : ""}</small></summary><div class="texto-md">${md(i.texto)}</div></details>`).join("")
+      : "<p>Todavía no hay reportes de este agente. Aparecen aquí cuando le hablas o cuando el tech-lead le pasa un trabajo.</p>";
+  } catch (e) { if (charla.agente === id) caja.innerHTML = `<p>No pude leer los reportes: ${esc(e.message)}</p>`; charla.informes = ""; }
+}
+
 function marcarElegido() { for (const p of Object.values(puestos)) rotularAgente(p); }
 document.querySelector("#detalle .cerrar").onclick = () => { seguir(false); seleccionar(null); };
 $("detCuerpo").addEventListener("click", (e) => { const b = e.target.closest("[data-pasar]"); if (b) pasar(Number(b.dataset.pasar)); });
@@ -965,7 +1575,7 @@ function pintarResumen() {
   const est = Object.fromEntries(agentesArea().map((a) => [a.id, todos[a.id]]));
   const trabajando = Object.values(est).filter((e) => e.estado === "trabajando").length;
   const term = Object.values(est).filter((e) => e.estado === "termino").length, perd = Object.values(est).filter((e) => e.estado === "perdida").length;
-  const deEvi = [...estado.activas, ...estado.recientes].filter((t) => (t.usuario || "").startsWith("EVI"));
+  const deEvi = [...estado.activas, ...estado.recientes].filter((t) => (t.usuario || "").startsWith("EVI") && !esLlamado(t));
   const repos = (estado.github?.repos || []).filter((r) => !r.error);
   const prs = repos.reduce((n, r) => n + r.prs.length, 0);
   const conCi = repos.filter((r) => r.runs?.length), sanos = conCi.filter((r) => r.runs[0].conclusion === "success");
@@ -982,129 +1592,374 @@ function pintarResumen() {
   sincronizarMaquinas(todos); dibujarPantalla();
 }
 
-// Seguimiento: el encargo más reciente (del motor si la puerta lo ofrece; si no, de la fábrica)
-const PASOS = [["📨", "Encargo"], ["✅", "Aprobado"], ["⏳", "En cola"], ["🛠️", "Trabajando"], ["📄", "Resultado"]];
-function pintarSeguimiento() {
-  let e = encargos?.[0], meta, n, fallo = false, tiempos = [];
-  if (e) {
-    n = { "en cola": 2, trabajando: 3, listo: 5, error: 4, cancelado: 4 }[e.estado] ?? 1;
-    fallo = ["error", "cancelado"].includes(e.estado);
-    meta = `${e.agente} · ${e.repo} · aprobó ${e.aprobo} — ${e.instruccion.slice(0, 120)}${e.instruccion.length > 120 ? "…" : ""}`;
-    tiempos = [hora(e.creado), hora(e.creado), e.inicio ? hora(e.inicio) : "", e.inicio ? hora(e.inicio) : "", e.fin ? hora(e.fin) : ""];
-  } else {
-    const t = [...(estado?.activas || []), ...(estado?.recientes || [])].filter((x) => (x.usuario || "").startsWith("EVI")).sort((a, b) => b.inicio - a.inicio)[0];
-    if (!t) { $("segMeta").textContent = "Sin encargos de EVI todavía."; $("pasos").innerHTML = PASOS.map(([i, l]) => `<div class="paso"><i>${i}</i>${l}<small>—</small></div>`).join(""); return; }
-    n = t.estado === "activa" ? 3 : t.estado === "perdida" ? 4 : 5; fallo = t.estado === "perdida";
-    meta = `${corto(t.agente)} · ${t.proyecto} · ${t.usuario} — ${t.tarea}`;
-    tiempos = [hora(t.inicio), hora(t.inicio), hora(t.inicio), hora(t.inicio), t.fin ? hora(t.fin) : ""];
-  }
-  $("segMeta").textContent = meta;
-  $("pasos").innerHTML = PASOS.map(([i, l], k) => {
-    const cls = k < n ? "hecho" : k === n ? (fallo ? "fallo" : "actual") : "";
-    const txt = k === 4 && fallo ? (e?.estado === "cancelado" ? "Cancelado" : "Falló") : l;
-    return `<div class="paso ${cls}"><i>${k === 4 && fallo ? "✖" : i}</i>${txt}<small>${k < n || k === n ? tiempos[k] || "" : "—"}</small></div>`;
-  }).join("");
+// Encargos: del motor si la página llega por la puerta de EVI; si no, los que la fábrica vio pasar (sin resultado)
+const todosEncargos = () => encargos || [...(estado?.activas || []), ...(estado?.recientes || [])].filter((t) => (t.usuario || "").startsWith("EVI") && !esLlamado(t))
+  .map((t) => ({ id: t.id, agente: corto(t.agente), repo: t.proyecto, aprobo: t.usuario.replace(/^EVI · /, ""), instruccion: t.tarea || "sin descripción", creado: t.inicio, inicio: t.inicio,
+    fin: t.estado === "activa" ? null : t.fin, turno: 1, estado: { activa: "trabajando", perdida: "error" }[t.estado] || "cerrado" }));
+const ahoraS = () => Date.now() / 1000, recorta = (t, n) => (t = String(t || "").replace(/\s+/g, " ").trim()).length > n ? t.slice(0, n - 1) + "…" : t;
+const agenteDe = (e) => corto(e.agente || "tech-lead"), pedidoDe = (e) => String(e.instruccion || "").split("\n\nContexto que adjuntó EVI")[0];
+const ESTADO_ENC = { "en cola": ["en cola", "ambar"], trabajando: ["trabajando", "verde"], esperando: ["te toca", "azul"], error: ["falló", "rojo"], cancelado: ["detenido", "rojo"], listo: ["terminado", ""], cerrado: ["terminado", ""] };
+const ponHtml = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };   // sin cambios no se toca: no se cierran listas ni se pierde el foco
+
+// Pasos del turno actual. Con un agente directo nadie aprueba: se le envía y ya
+function datosPasos(e) {
+  const directo = agenteDe(e) !== "tech-lead", fallo = ["error", "cancelado"].includes(e.estado), k = { "en cola": 1, trabajando: 2, esperando: 3, error: 3, cancelado: 3 }[e.estado] ?? 4;
+  const espera = e.turno === 1 && e.inicio ? e.inicio - e.creado : 0, dura = e.inicio ? (e.fin || ahoraS()) - e.inicio : 0;
+  return { k, fallo, pasos: [
+    [directo ? "📨" : "✅", directo ? "Enviado" : "Aprobado", `${hora(e.creado)} · ${e.aprobo || ""}`],
+    ["⏳", "En cola", k === 1 ? "espera un lugar libre" : espera > 5 ? `esperó ${hace(espera)}` : ""],
+    ["🛠️", "Trabajando", k === 2 ? `lleva ${hace(dura)}` : k > 2 && dura ? `tardó ${hace(dura)}` : ""],
+    fallo ? ["✖", e.estado === "error" ? "Falló" : "Detenido", e.fin ? hora(e.fin) : ""] : [directo ? "💬" : "📄", directo ? "Respuesta" : "Resultado", k === 3 ? `${hora(e.fin)} · te toca responder` : k === 4 && e.fin ? hora(e.fin) : ""],
+  ] };
+}
+// Agentes que llamó el tech-lead. Los encargos viejos no lo traen guardado: ahí no se afirma nada
+const equipoDe = (e, turno) => (e.equipo || []).filter((m) => !turno || m.turno === turno);
+const ESTADO_MIEMBRO = { trabajando: ["Trabajando", "activo"], listo: ["Entregó", ""], error: ["Falló", "mal"], cortado: ["Quedó a medias", "mal"] };
+const tiempoDe = (m) => `${m.fin ? "tardó" : "lleva"} ${hace(Math.max(0, (m.fin || ahoraS()) - m.inicio))}`;
+const soloTL = (e) => agenteDe(e) === "tech-lead" && Array.isArray(e.equipo) && !equipoDe(e, e.turno).length;
+const clasePaso = (n, { k, fallo }) => n < k ? "hecho" : n === k ? (fallo ? "fallo" : "actual") : "";
+function pasosDe(e) {
+  const d = datosPasos(e);
+  return d.pasos.map(([i, l, sub], n) => `<li class="paso ${clasePaso(n, d)}"${n === d.k ? ' aria-current="step"' : ""}><i>${i}</i><div>${l}${sub ? `<small>${esc(sub)}</small>` : ""}</div></li>`).join("");
 }
 
-// ================================================================== mapa conceptual
-const svg = $("mapa"), NS = "http://www.w3.org/2000/svg";
-function nodoSvg(g, x, y, w, h, titulo, sub, clase, color, datos) {
-  const n = document.createElementNS(NS, "g");
-  n.setAttribute("class", "nodo " + clase); n.setAttribute("transform", `translate(${x},${y})`);
-  n.innerHTML = `<rect class="caja" width="${w}" height="${h}" rx="10"></rect>
-    <rect width="4" height="${h - 16}" x="0" y="8" rx="2" fill="${color}"></rect>
-    <circle cx="${w - 14}" cy="${h / 2}" r="5" fill="${clase.includes("trabajando") ? "var(--ok)" : clase.includes("perdida") ? "var(--mal)" : clase.includes("termino") ? "var(--azul)" : "#4a5566"}"></circle>
-    <text x="14" y="${sub ? 20 : h / 2 + 4}">${esc(titulo.length > (w - 34) / 7.4 ? titulo.slice(0, Math.floor((w - 34) / 7.4) - 1) + "…" : titulo)}</text><title>${esc(titulo)}</title>${sub ? `<text class="sub" x="14" y="36">${esc(sub.length > (w - 34) / 6.2 ? sub.slice(0, Math.floor((w - 34) / 6.2) - 1) + "…" : sub)}</text>` : ""}`;
-  Object.assign(n.dataset, datos); g.appendChild(n); return n;
+// La burbuja se abre sola mientras hay un encargo en cola o trabajando, y unos segundos más para ver cómo terminó.
+// Sin nada en curso queda cerrada; al tocarla muestra el último. Lo que decidas con un clic vale hasta que llegue otro turno.
+const GRACIA = 20;
+const enCurso = () => todosEncargos().filter((e) => ["en cola", "trabajando"].includes(e.estado) || (e.fin && ahoraS() - e.fin < GRACIA));
+let segElegido = null, segManual = null, segVistos = "", segPaso = null;
+function listaSeg() {
+  const activos = enCurso().sort((a, b) => b.creado - a.creado);
+  return activos.length ? activos : [...todosEncargos()].sort((a, b) => (b.fin || b.creado) - (a.fin || a.creado)).slice(0, 1);
 }
-function arista(g, a, b, clase) {
-  const p = document.createElementNS(NS, "path"), dx = Math.max(40, (b.x - a.x) / 2);
-  p.setAttribute("d", `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`);
-  p.setAttribute("class", "arista " + clase); g.appendChild(p); return p;
+function pintarSeguimiento() {
+  const activos = enCurso(), lista = listaSeg(), vistos = activos.map((e) => `${e.id}:${e.turno + (e.estado === "en cola" ? 1 : 0)}`).sort().join();
+  if (vistos !== segVistos) { if (vistos.split(",").some((v) => v && !segVistos.includes(v)) || !vistos) segManual = null; segVistos = vistos; }
+  const e = lista.find((x) => x.id === segElegido) || lista[0], abierto = !!e && (segManual ?? activos.length > 0), caja = $("seguimiento");
+  if (caja.classList.contains("abierto") !== abierto) { caja.classList.toggle("abierto", abierto); if (!abierto) verPaso(null); }
+  segElegido = e?.id || null;
+  const b = $("segBurbuja"), icono = b.firstElementChild, trabajan = activos.filter((x) => !x.fin || x.estado === "en cola").length;
+  b.setAttribute("aria-expanded", abierto);
+  b.title = abierto ? "Recoger" : activos.length ? "Ver el encargo en curso" : e ? "Sin encargos en curso. Ver el último" : "Todavía no hay encargos";
+  b.setAttribute("aria-label", b.title);
+  trabajan ? icono.dataset.n = trabajan : delete icono.dataset.n;
+  if (!e) return;
+  $("segNombre").textContent = agenteDe(e); $("segNombre").title = agenteDe(e);
+  $("segVarios").hidden = lista.length < 2; $("segCuenta").textContent = `${lista.indexOf(e) + 1} de ${lista.length}`;
+  const d = datosPasos(e);   // los pasos no se vuelven a crear al avanzar: solo cambia su clase, y así no se repite la animación
+  const eq = e.estado === "en cola" ? [] : equipoDe(e, e.turno), paso = ([i, l], n) => `<li class="paso" style="--n:${n}"><button data-paso="${n}" aria-describedby="segDetalle"><i>${i}</i><span>${l}</span></button></li>`;
+  const miembro = (m, n) => `<li class="paso miembro" style="--n:3"><button data-paso="m${n}" aria-describedby="segDetalle"><i>${ICONO[m.agente] || "🤖"}</i><span>${esc(NOMBRE[m.agente] || m.agente)}</span><em></em></button></li>`;
+  ponHtml($("segPasos"), d.pasos.slice(0, 3).map(paso).join("") + eq.map(miembro).join("") + paso(d.pasos[3], 3));
+  for (const b of $("segPasos").querySelectorAll("[data-paso]")) {
+    const li = b.parentElement, c = b.dataset.paso, n = Number(c);
+    if (c[0] === "m") { li.className = "paso miembro " + (ESTADO_MIEMBRO[eq[c.slice(1)].estado]?.[1] || ""); continue; }
+    li.className = "paso " + clasePaso(n, d); n === d.k ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current");
+  }
+  if (segPaso !== null) verPaso(segPaso);
+}
+$("segBurbuja").onclick = () => {
+  if (!listaSeg().length) return $("verEncargos").click();
+  segManual = !$("seguimiento").classList.contains("abierto"); pintarSeguimiento(); pintarMapa();
+};
+$("segVarios").onclick = (ev) => {
+  const b = ev.target.closest("[data-mover]"); if (!b) return;
+  const l = listaSeg(), i = l.findIndex((x) => x.id === segElegido);
+  segElegido = l[(i + Number(b.dataset.mover) + l.length) % l.length].id; pintarSeguimiento();
+};
+// Detalle de un paso, al lado, con el cursor o con el teclado
+function verPaso(n) {
+  segPaso = n;
+  const caja = $("segDetalle"), e = n === null ? null : todosEncargos().find((x) => x.id === segElegido), li = e && $("segPasos").querySelector(`[data-paso="${n}"]`)?.parentElement;
+  caja.hidden = !li; if (!li) return;
+  const d = datosPasos(e), llano = (t) => recorta(String(t || "").replace(/[*_`#>|]/g, ""), 260), m = String(n)[0] === "m" ? equipoDe(e, e.turno)[n.slice(1)] : null;
+  let titulo, dato, texto = "";
+  if (m) { titulo = esc(NOMBRE[m.agente] || m.agente); dato = `${ESTADO_MIEMBRO[m.estado]?.[0] || m.estado} · ${tiempoDe(m)}`; texto = m.tarea ? `Le pidió: ${llano(m.tarea)}` : ""; }
+  else {
+    const sub = d.pasos[n][2]; titulo = d.pasos[n][1]; texto = n === 0 ? llano(pedidoDe(e)) : n === 3 && d.k >= 3 ? llano(e.resultado) : "";
+    if (n === 2 && d.k >= 2 && soloTL(e)) texto = d.k === 2 ? "Hasta ahora lo hace solo el tech-lead, sin llamar a otros agentes." : "Lo hizo solo el tech-lead, sin llamar a otros agentes.";
+    dato = n > d.k ? "Todavía no llega a este paso." : [sub || (n === 1 ? "Empezó enseguida." : ""), n === 2 ? `${e.repo || "sin repositorio"}${e.turno > 1 ? ` · turno ${e.turno}` : ""}` : ""].filter(Boolean).join(" · ");
+  }
+  ponHtml(caja, `<b>${titulo}</b>${dato ? `<p>${esc(dato)}</p>` : ""}${texto ? `<p class="txt">${esc(texto)}</p>` : ""}<p>Clic para ver todo</p>`);
+  const r = li.getBoundingClientRect(), p = document.querySelector("main").getBoundingClientRect(), s = $("seguimiento").getBoundingClientRect();
+  caja.style.left = `${s.right - p.left + 10}px`; caja.style.top = `${Math.max(8, Math.min(r.top - p.top - 6, p.height - caja.offsetHeight - 8))}px`;
+}
+const pasoDe = (ev) => { const b = ev.target.closest("[data-paso]"); return b ? (b.dataset.paso[0] === "m" ? b.dataset.paso : Number(b.dataset.paso)) : null; };
+$("segPasos").addEventListener("pointerover", (ev) => verPaso(pasoDe(ev)));
+$("segPasos").addEventListener("pointerleave", () => verPaso(null));
+$("segPasos").addEventListener("focusin", (ev) => verPaso(pasoDe(ev)));
+$("segPasos").addEventListener("focusout", () => verPaso(null));
+$("segPasos").onclick = (ev) => { if (pasoDe(ev) !== null) { verPaso(null); $("verEncargos").click(); } };
+function irAHablar(id) {
+  const e = todosEncargos().find((x) => x.id === id), ag = e && agenteDe(e), suArea = e && catalogo.areas.find((a) => agentesDe(a).some((x) => x.id === ag));
+  if (!suArea) return;
+  $("dlgEncargos").close();
+  if (suArea.id !== area.id) elegirArea(suArea.id);
+  seleccionar(ag);
+  if (!sinHablar(ag)) abrirCharla(e);
+  verFicha("hablar");
+}
+
+// Todos los encargos: a la izquierda la lista, a la derecha el recorrido y el resultado del elegido
+const fechaHora = (ts) => new Date(ts * 1000).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+let encElegido = null, encFirma = "";
+function pintarEncargos() {
+  if (!$("dlgEncargos").open) return;
+  const todos = [...todosEncargos()].sort((a, b) => b.creado - a.creado), de = (...est) => todos.filter((e) => est.includes(e.estado));
+  const grupos = [["En cola", de("en cola")], ["Trabajando", de("trabajando")], ["Esperan tu respuesta", de("esperando")], ["Terminados", de("cerrado", "listo", "error", "cancelado")]];
+  if (!todos.some((e) => e.id === encElegido)) encElegido = grupos.flatMap((g) => g[1])[0]?.id || null;
+  ponHtml($("encLista"), grupos.filter((g) => g[1].length).map(([t, l]) => `<h4>${t} (${l.length})</h4>` + l.map((e) => `<button data-enc="${esc(e.id)}" aria-current="${e.id === encElegido}"><b>${ICONO[agenteDe(e)] || "🤖"} ${esc(recorta(pedidoDe(e), 60))}</b>
+    <small>${["error", "cancelado"].includes(e.estado) ? `${ESTADO_ENC[e.estado][0]} · ` : ""}${esc(agenteDe(e))} · ${esc(e.repo || "sin repositorio")} · ${fechaHora(e.creado)}</small></button>`).join("")).join("") || '<div class="vacio">Todavía no hay encargos.</div>');
+  return pintarEncargo(todos.find((e) => e.id === encElegido));
+}
+async function pintarEncargo(e) {
+  const caja = $("encDetalle");
+  if (!e) { encFirma = ""; caja.innerHTML = '<div class="vacio">Pídele algo a un agente desde su pestaña «Hablar», o a EVI desde el chat, y aquí verás su resultado.</div>'; return; }
+  const firma = [e.id, e.estado, e.turno, e.total_eventos, ...equipoDe(e).map((m) => m.estado)].join();
+  if (firma === encFirma) { const p = caja.querySelector(".pasos"); if (p) ponHtml(p, pasosDe(e)); return; }
+  let j = e, informes = [];
+  if (encargos) try { [j, informes] = await Promise.all([pedir("encargos/" + e.id), equipoDe(e).length ? pedir("informes?encargo=" + e.id).catch(() => []) : []]); } catch { /* se muestra lo que trae la lista */ }
+  if (encElegido !== e.id || !$("dlgEncargos").open) return;
+  const otro = caja.dataset.id !== e.id, abierto = !otro && caja.querySelector("details.todo")?.open, vistos = otro ? [] : [...caja.querySelectorAll(".integrante[open]")].map((x) => x.dataset.id);
+  encFirma = firma; caja.dataset.id = e.id;
+  const eventos = j.eventos || [], dicho = [...eventos].reverse().find((x) => x.tipo === "texto")?.texto, activo = ["en cola", "trabajando"].includes(j.estado);
+  // Al cerrar, el motor guarda en «resultado» cómo quedó la rama: la respuesta es lo último que dijo el agente
+  const respuesta = activo ? "" : j.estado === "cerrado" ? dicho : j.resultado || dicho, cierre = j.estado === "cerrado" && j.resultado !== respuesta ? j.resultado : "";
+  const [txt, cls] = ESTADO_ENC[j.estado] || [j.estado, ""];
+  const entrego = (m) => informes.find((i) => i.llamada === m.id)?.texto;
+  const equipo = equipoDe(j).map((m) => { const [est, cl] = ESTADO_MIEMBRO[m.estado] || [m.estado, ""], t = entrego(m);
+    return `<details class="integrante" data-id="${esc(m.id)}" ${vistos.includes(m.id) ? "open" : ""}><summary>${ICONO[m.agente] || "🤖"} <b>${esc(NOMBRE[m.agente] || m.agente)}</b> <span class="pill ${{ activo: "verde", mal: "rojo" }[cl] || "azul"}">${esc(est)}</span><small>${esc(m.tarea || "sin descripción")} · ${tiempoDe(m)}${j.turno > 1 ? ` · turno ${m.turno}` : ""}</small></summary><div class="texto-md">${t ? md(t) : `<p>${m.fin ? "No dejó reporte." : "Todavía no entrega."}</p>`}</div></details>`; }).join("");
+  caja.innerHTML = `<h3>${ICONO[agenteDe(j)] || "🤖"} ${esc(agenteDe(j))} <span class="pill ${cls}">${esc(txt)}</span></h3>
+    <div class="meta">${[j.repo || "sin repositorio", fechaHora(j.creado), j.turno > 1 ? `${j.turno} turnos` : "", j.commits ? `${j.commits} commit(s)` : "", j.costo_usd ? `referencia USD ${Number(j.costo_usd).toFixed(2)}` : ""].filter(Boolean).map(esc).join(" · ")}${j.rama ? `<br>Rama: ${esc(j.rama)}` : ""}</div>
+    <h4 class="sec">Pedido</h4><div class="pedido">${esc(pedidoDe(j))}</div>
+    <h4 class="sec">Resultado</h4><div class="texto-md">${activo ? "<p>Todavía no termina.</p>" : respuesta ? md(respuesta) : `<p>${encargos ? "No dejó respuesta." : "El resultado solo se ve al abrir la fábrica desde EVI."}</p>`}</div>
+    ${cierre ? `<h4 class="sec">Cómo quedó</h4><div class="texto-md">${md(cierre)}</div>` : ""}
+    ${equipo ? `<h4 class="sec">Agentes que participaron</h4>${equipo}` : soloTL(j) && j.turno ? `<h4 class="sec">Agentes que participaron</h4><p>Solo el tech-lead: no llamó a otros agentes.</p>` : ""}
+    <h4 class="sec">Recorrido</h4><ol class="pasos" style="margin-top:8px"></ol>
+    ${encargos && !["cerrado", "listo"].includes(j.estado) ? `<div class="botonera"><button class="principal" data-hablar="${esc(j.id)}">${activo ? "Ver conversación" : "Responder"}</button></div>` : ""}
+    ${eventos.length ? `<details class="todo" ${abierto ? "open" : ""}><summary>Ver todo lo que hizo (${eventos.length} pasos)</summary><div class="charla">${eventos.map((x) => { const t = x.texto.split("\n\nContexto que adjuntó EVI")[0];
+      return x.tipo === "texto" ? `<div class="texto-md">${md(t)}</div>` : x.tipo === "persona" ? `<div class="yo">${esc(t)}</div>` : `<div class="paso-h">🔧 ${esc(t.split("\n")[0])}</div>`; }).join("")}</div></details>` : ""}`;
+  ponHtml(caja.querySelector(".pasos"), pasosDe(j));
+  if (otro) caja.scrollTop = 0;
+}
+$("verEncargos").onclick = () => { encElegido = segElegido; encFirma = ""; $("dlgEncargos").showModal(); pintarEncargos(); };
+$("dlgEncargos").onclick = (ev) => {
+  if (ev.target === ev.currentTarget || ev.target.closest("[data-cerrar-dlg]")) return $("dlgEncargos").close();   // clic en el fondo o en ×
+  const b = ev.target.closest("[data-enc], [data-hablar]"); if (!b) return;
+  if (b.dataset.hablar) return irAHablar(b.dataset.hablar);
+  encElegido = b.dataset.enc; pintarEncargos();
+};
+
+// ================================================================== mapa: un lienzo con tarjetas y conexiones, como un editor de flujos
+// Dos modos: el recorrido de un encargo o todos los agentes. Las posiciones se calculan; arrastrar y la rueda mueven la vista.
+const mapa = $("mapa"), lienzoMapa = $("mapaLienzo"), hilos = $("mapaHilos"), tarjetas = new Map(), vistaMapa = { x: 0, y: 0, k: 1, movida: false, firma: "", caja: null };
+let modoMapa = new URLSearchParams(location.search).get("mapa") || localStorage.getItem("fabrica.mapa"), encMapa = "";
+if (modoMapa !== "todos") modoMapa = "flujo";
+const ESTADO_TARJETA = { hecho: "✓", activo: "", llamado: "", cola: "⏳", turno: "!", fallo: "✕", listo: "✓" };
+
+function verMapa() {
+  const { x, y, k } = vistaMapa; lienzoMapa.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+  mapa.style.backgroundPosition = `${x}px ${y}px`; mapa.style.backgroundSize = `${22 * k}px ${22 * k}px`;
+}
+function encajarMapa() {   // centra el contenido en la parte libre, sin quedar debajo de los paneles
+  const c = vistaMapa.caja, W = mapa.clientWidth, H = mapa.clientHeight; if (!c || !W) return;
+  const izq = modoMapa === "todos" && $("seguimiento").classList.contains("abierto") ? 196 : 24, der = modoMapa === "todos" && W > 900 ? 400 : 24, arriba = 176, abajo = 66, w = W - izq - der, h = H - arriba - abajo;
+  const k = vistaMapa.k = Math.max(0.3, Math.min(1.1, w / c.w, h / c.h)); vistaMapa.x = izq + (w - c.w * k) / 2 - c.x * k; vistaMapa.y = arriba + (h - c.h * k) / 2 - c.y * k; vistaMapa.movida = false; verMapa();
+}
+function acercarMapa(f, cx = mapa.clientWidth / 2, cy = mapa.clientHeight / 2) {
+  const v = vistaMapa, k = Math.max(0.3, Math.min(2, v.k * f)); v.x = cx - (cx - v.x) * k / v.k; v.y = cy - (cy - v.y) * k / v.k; v.k = k; v.movida = true; verMapa();
+}
+
+// Un hilo del flujo: sale por la derecha de una tarjeta y entra por la izquierda de la siguiente
+function hilo(a, b, clase) {
+  const y1 = a.y + a.h / 2, y2 = b.y + b.h / 2, x1 = a.x + a.w, x2 = b.x, dx = Math.max(36, (x2 - x1) / 2), d = `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2 - 9},${y2}`;
+  return `<g class="hilo ${clase}"><path d="${d}"></path><path class="punta" d="M${x2 - 2},${y2} l-10,-6 v12 Z"></path>${clase === "activo" && !quieto ? `<circle r="4.5"><animateMotion dur="1.6s" repeatCount="indefinite" path="${d}"></animateMotion></circle>` : ""}</g>`;
+}
+// Crea, actualiza y retira tarjetas por clave: lo que no cambia no se toca y no pierde el foco ni la animación
+function ponerTarjetas(lista, html, grupos = "") {
+  const vistas = new Set();
+  for (const t of lista) {
+    let el = tarjetas.get(t.clave); vistas.add(t.clave);
+    if (!el) { el = document.createElement("button"); el.type = "button"; tarjetas.set(t.clave, el); lienzoMapa.append(el); }
+    const clase = `nodo ${t.chica ? "chica " : ""}${t.baja ? "baja " : ""}${t.vertical ? "vertical " : ""}${t.arriba ? "arriba " : ""}${t.estado || ""}${t.entra === false ? " sin-entrada" : ""}${t.sale === false ? " sin-salida" : ""}${t.elegida ? " sel" : ""}`;
+    if (el._clase !== clase) el.className = el._clase = clase;
+    el.style.cssText = `left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px`; Object.assign(el.dataset, t.datos); el.title = t.ayuda || "";
+    const marca = t.estado in ESTADO_TARJETA ? `<em class="marca-n" aria-hidden="true">${ESTADO_TARJETA[t.estado]}</em>` : "";
+    ponHtml(el, `<span class="cab"><i aria-hidden="true">${t.icono}</i><span><b>${esc(t.titulo)}</b><small>${esc(t.sub || "")}</small></span>${marca}</span>${t.texto ? `<span class="txt">${esc(t.texto)}</span>` : ""}${t.pie ? `<span class="pie">${esc(t.pie)}</span>` : ""}`);
+  }
+  for (const [k, el] of tarjetas) if (!vistas.has(k)) { el.remove(); tarjetas.delete(k); }
+  lista.forEach((t, i) => { const el = tarjetas.get(t.clave), aqui = lienzoMapa.children[i + 2]; if (aqui !== el) lienzoMapa.insertBefore(el, aqui || null); });   // mismo orden para el teclado (antes van los grupos y los hilos)
+  ponHtml(hilos, html); ponHtml($("mapaGrupos"), grupos);
+}
+function cerrarCaja(lista, firma) {
+  const x = Math.min(...lista.map((t) => t.x)), y = Math.min(...lista.map((t) => t.y)); vistaMapa.caja = { x, y, w: Math.max(...lista.map((t) => t.x + t.w)) - x, h: Math.max(...lista.map((t) => t.y + t.h)) - y };
+  if (firma !== vistaMapa.firma) { vistaMapa.movida = false; vistaMapa.firma = firma; }   // otro encargo u otras tarjetas: se vuelve a encajar
+  if (!vistaMapa.movida) encajarMapa();
+}
+function mapaVacio(titulo, texto) { ponerTarjetas([], ""); vistaMapa.caja = null; vistaMapa.firma = ""; $("mapaVacio").hidden = false; ponHtml($("mapaVacio"), `<b>${esc(titulo)}</b><p>${esc(texto)}</p>`); }
+
+// ---------- modo 1: el recorrido de un encargo
+// Agentes llamados en el turno. Sin motor, se reconocen por la clave del encargo en lo que vio pasar la fábrica
+function equipoMapa(e) {
+  if (Array.isArray(e.equipo)) return equipoDe(e, e.turno);
+  const pre = encargos ? `evi:${e.id}:` : String(e.id).replace(/[^:]*$/, "");
+  return [...(estado?.activas || []), ...(estado?.recientes || [])].filter((t) => pre && t.id.startsWith(pre) && esLlamado(t)).map((t) => ({ id: t.id, agente: corto(t.agente), tarea: t.tarea, inicio: t.inicio, fin: t.estado === "activa" ? null : t.fin, estado: { activa: "trabajando", perdida: "cortado" }[t.estado] || "listo" }));
+}
+// Tandas: los que trabajaron a la vez van uno sobre otro; el que empezó cuando los demás ya habían entregado, en la columna siguiente
+function tandas(equipo) {
+  const r = []; let fin = -1;
+  for (const m of [...equipo].sort((a, b) => a.inicio - b.inicio)) { if (!r.length || m.inicio >= fin) { r.push([]); fin = -1; } r.at(-1).push(m); fin = Math.max(fin, m.fin || Infinity); }
+  return r;
+}
+function pintarFlujo() {
+  const todos = [...todosEncargos()].sort((a, b) => b.creado - a.creado), auto = listaSeg()[0], sel = $("mapaEnc");
+  if (!todos.some((e) => e.id === encMapa)) encMapa = "";
+  ponHtml(sel, `<option value="">El más reciente</option>` + todos.slice(0, 40).map((e) => `<option value="${esc(e.id)}">${esc(`${hora(e.creado)} · ${NOMBRE[agenteDe(e)] || agenteDe(e)} · ${recorta(pedidoDe(e), 46)} (${ESTADO_ENC[e.estado]?.[0] || e.estado})`)}</option>`).join("")); sel.value = encMapa;
+  const e = todos.find((x) => x.id === encMapa) || auto;
+  if (!e) return mapaVacio("Todavía no hay encargos", "Pídele uno a EVI en el chat y aquí verás su recorrido paso a paso.");
+  const llano = (t, n = 110) => recorta(String(t || "").replace(/[*_`#>|]/g, ""), n), ag = agenteDe(e), directo = ag !== "tech-lead", cola = e.estado === "en cola", trabaja = e.estado === "trabajando", fallo = ["error", "cancelado"].includes(e.estado);
+  const d = datosPasos(e), eq = cola ? [] : tandas(equipoMapa(e)), turno = e.turno > 1 ? ` · turno ${e.turno}` : "", W = 224, H = 124, DX = 280, DY = 146;
+  const cols = [[{ clave: "persona", icono: "🧑‍💻", titulo: (e.aprobo || "Tú").split(" ")[0], sub: e.modo === "consulta" ? "Preguntó" : directo ? "Le escribió" : "Pidió y aprobó", texto: llano(pedidoDe(e)), pie: hora(e.creado), estado: "hecho", entra: false }]];
+  if (!directo) cols.push([{ clave: "evi", icono: "🟢", titulo: "EVI", sub: cola ? "En cola" : "Pasó el encargo", texto: cola ? "Espera a que se libere un lugar." : "Se lo entregó al tech-lead.", pie: cola ? `lleva ${hace(Math.max(0, ahoraS() - e.creado))}` : d.pasos[1][2], estado: cola ? "cola" : "hecho" }]);
+  cols.push([{ clave: "agente", icono: ICONO[ag] || "🤖", titulo: NOMBRE[ag] || ag, sub: cola ? (directo ? "En cola" : "Todavía no empieza") : trabaja ? "Trabajando" : fallo ? (e.estado === "error" ? "Falló" : "Detenido") : "Entregó",
+    texto: cola ? "" : `${e.repo || "Sin repositorio"}${e.rama ? ` · ${e.rama}` : ""}`, pie: cola ? "" : `${d.pasos[2][2]}${turno}`, estado: cola ? (directo ? "cola" : "pendiente") : trabaja ? "activo" : fallo ? "fallo" : "hecho" }]);
+  for (const t of eq) cols.push(t.map((m) => ({ clave: "m:" + m.id, icono: ICONO[m.agente] || "🤖", titulo: NOMBRE[m.agente] || m.agente, sub: ESTADO_MIEMBRO[m.estado]?.[0] || m.estado, texto: llano(m.tarea), pie: tiempoDe(m), estado: { trabajando: "activo", listo: "hecho" }[m.estado] || "fallo", datos: { miembro: m.id } })));
+  const fin = cola || trabaja ? ["pendiente", "Resultado", "Todavía no llega", ""] : fallo ? ["fallo", e.estado === "error" ? "Falló" : "Detenido", "No terminó", llano(e.resultado)] : e.estado === "esperando" && e.modo !== "consulta" ? ["turno", "Te toca", "Responde o cierra", llano(e.resultado)] : ["hecho", directo ? "Respuesta" : "Resultado", "Terminado", llano(e.resultado)];
+  cols.push([{ clave: "fin", icono: fin[0] === "fallo" ? "⚠️" : directo ? "💬" : "📄", titulo: fin[1], sub: fin[2], texto: fin[3], pie: [e.fin && !cola && !trabaja ? hora(e.fin) : "", e.commits ? `${e.commits} commit(s)` : ""].filter(Boolean).join(" · "), estado: fin[0], sale: false }]);
+  cols.forEach((c, i) => c.forEach((t, j) => Object.assign(t, { w: W, h: H, x: i * DX, y: (j - (c.length - 1) / 2) * DY, datos: { enc: e.id, miembro: "", ...t.datos }, ayuda: "Ver todo lo de este encargo" })));
+  let html = ""; for (let i = 1; i < cols.length; i++) for (const b of cols[i]) for (const a of cols[i - 1]) html += hilo(a, b, b.estado === "activo" ? "activo" : ["pendiente", "cola"].includes(b.estado) ? "pendiente" : b.estado);
+  $("mapaVacio").hidden = true; const lista = cols.flat(); ponerTarjetas(lista, html); cerrarCaja(lista, `flujo:${e.id}:${e.turno}:${cols.map((c) => c.length)}`);
+}
+
+// ---------- modo 2: todos los agentes, por zonas
+// Ruta en ángulo recto con esquinas suaves, por los carriles libres entre tarjetas
+function ruta(puntos, clase, datos = "") {
+  const p = puntos.filter(([x, y], i) => !i || Math.abs(x - puntos[i - 1][0]) + Math.abs(y - puntos[i - 1][1]) > 0.5).filter(([x, y], i, l) => !i || i === l.length - 1 || !((l[i - 1][0] === x && l[i + 1][0] === x) || (l[i - 1][1] === y && l[i + 1][1] === y)));
+  let d = `M${p[0]}`; for (let i = 1; i < p.length - 1; i++) { const [a, b, c] = [p[i - 1], p[i], p[i + 1]], va = Math.hypot(a[0] - b[0], a[1] - b[1]), vc = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(9, va / 2, vc / 2); d += ` L${b[0] + (a[0] - b[0]) / va * r},${b[1] + (a[1] - b[1]) / va * r} Q${b} ${b[0] + (c[0] - b[0]) / vc * r},${b[1] + (c[1] - b[1]) / vc * r}`; }
+  const [u, f] = p.slice(-2), g = Math.atan2(f[1] - u[1], f[0] - u[0]) * 180 / Math.PI; d += ` L${f}`;
+  return `<g class="hilo ${clase}" ${datos}><path d="${d}"></path>${/jer/.test(clase) ? "" : `<path class="punta" d="M-3,0 l-10,-6 v12 Z" transform="translate(${f}) rotate(${g})"></path>`}${/evi|llamado/.test(clase) && !quieto ? `<circle r="4.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="${d}"></animateMotion></circle>` : ""}</g>`;
+}
+let vecinosMapa = new Map(), sobreMapa = null;
+// Personas que encargan. El chat da el nombre («Daniel Cárdenas») y Claude Code el usuario del equipo («danielcardenas»): es la misma
+function personasMapa(tareas) {
+  const l = [], llave = (n) => n.normalize("NFD").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const persona = (nombre) => {
+    const k = llave(nombre); let p = l.find((x) => x.k === k || (Math.min(k.length, x.k.length) > 4 && (x.k.startsWith(k) || k.startsWith(x.k))));
+    if (!p) l.push((p = { k, nombre })); else if (nombre.includes(" ") && !p.nombre.includes(" ")) p.nombre = nombre; return p;
+  };
+  const de = new Map(); for (const t of tareas) { const [, via, n] = /^(?:(EVI|Fábrica)(?: · |$))?(.*)$/.exec(t.usuario || ""); if (!n) continue; const p = persona(n); de.set(t, p); p[via === "EVI" ? "chat" : via ? "fabrica" : "code"] = true; }
+  l.sort((a, b) => !!b.chat - !!a.chat); const yo = orbe.quien || PER.nombre; if (yo !== "Tú" || !l.some((p) => p.chat)) { const p = persona(yo); p.chat = true; l.splice(l.indexOf(p), 1); l.unshift(p); }   // al centro, sobre EVI, quien usa el chat
+  for (const p of l) p.sub = [p.chat && "chat", p.fabrica && "fábrica", p.code && "Claude Code"].filter(Boolean).join(" · ");
+  return { l, de };
+}
+// Organigrama de arriba abajo: las personas, EVI, el tech-lead, las zonas con sus agentes y los repos
+function pintarTodos() {
+  if (!agentesArea().length) return mapaVacio(`El área ${area.nombre} aún no tiene agentes`, "Cuando se definan, aparecen aquí con sus conexiones.");
+  const est = estadoAgentes(), todas = [...(estado?.activas || []), ...(estado?.recientes || [])], deEvi = (t) => (t.usuario || "").startsWith("EVI"), gente = personasMapa(todas), pos = {}, lista = [];
+  const W = 204, WP = 236, H = 58, DY = 68, RIEL = 18, COL = W + RIEL * 4 + 6, TITULO = 32;   // RIEL: distancia de la tarjeta al carril vertical de cada lado
+  // Todos los repos del motor, por proyecto. Los que solo se ven en la actividad van con el dueño que traen en el nombre
+  const proyectos = (motor?.proyectos || []).map((p) => ({ nombre: p.nombre, repos: p.repos.map((r) => ({ clave: r.remoto, titulo: r.nombre })) }));
+  for (const r of new Set([...todas.map((t) => t.proyecto), ...(estado?.github?.repos || []).filter((x) => !x.error).map((x) => x.repo)])) {
+    if (!r || ["planeación", "sin repositorio"].includes(r) || proyectos.some((p) => p.repos.some((x) => x.clave === r))) continue;
+    const dueno = r.includes("/") ? r.split("/")[0] : "Otros"; let p = proyectos.find((x) => x.nombre === dueno); if (!p) proyectos.push(p = { nombre: dueno, repos: [] });
+    p.repos.push({ clave: r, titulo: r.split("/").at(-1) });
+  }
+  const tono = { activo: "activo", llamado: "llamado", listo: "listo", falla: "fallo" }, enUso = (f) => (todas.some((t) => t.estado === "activa" && f(t)) ? "activo" : "");
+  const poner = (n, x, y, w = W) => { Object.assign(n, { x, y, w, h: H, chica: true }); pos[n.clave] = n; lista.push(n); };
+  const deAgente = (a) => ({ clave: "agente:" + a.id, icono: ICONO[a.id] || "🤖", titulo: NOMBRE[a.id] || a.id, sub: subtitulo(est[a.id]), estado: (puestos[a.id] && tono[perimetroDe(puestos[a.id])]) || "", elegida: seleccionado === a.id, datos: { agente: a.id }, ayuda: a.descripcion || a.id });
+  const jefe = agentesArea().find((a) => a.id === "tech-lead"), suZona = jefe && area.zonas.find((z) => z.agentes.includes(jefe)), pares = suZona ? suZona.agentes.filter((a) => a !== jefe) : [], zonas = area.zonas.filter((z) => z !== suZona && z.agentes.length);
+  const PAR = W + 44, dere = pares.length * PAR;   // los de la zona del tech-lead van a su derecha, en el mismo nivel
+  const FILAS = 7, HR = 38, DR = 46, WR = 268, CR = WR + RIEL + 10, columnas = proyectos.map((p) => Math.ceil(p.repos.length / FILAS)), anchoP = columnas.reduce((a, c) => a + c * CR + 34, -14);
+  const ancho = Math.max(anchoP, zonas.length * COL, 2 * (W / 2 + dere + 40), (gente.l.length + 1) * (WP + 24)), x0 = (ancho - zonas.length * COL) / 2, cx = ancho / 2; let grupos = "", html = "";
+  const caja = (x, y, w, h, t) => { grupos += `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${esc(t)}</div>`; };
+  // Niveles 1 a 3, en el centro: quien mira, EVI y el tech-lead. Las demás personas, a los lados
+  const yEvi = H + 46, yJefe = yEvi + H + 40 + TITULO, yBusP = H + 23, yBus0 = yEvi + H + 20, yZonas = (jefe ? yJefe + 12 : yEvi) + H + 62, yBus1 = yZonas - 36, yCruce = yZonas - 16;
+  gente.l.forEach((p, i) => poner({ clave: "persona:" + p.k, icono: i ? "👤" : "🧑‍💻", titulo: p.nombre, sub: p.sub, estado: enUso((t) => gente.de.get(t) === p), vertical: true, entra: false, datos: {} }, cx - WP / 2 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * (WP + 24), 0, WP));
+  poner({ clave: "evi", icono: "🟢", titulo: "EVI", sub: "recibe los encargos", estado: enUso(deEvi), vertical: true, datos: {} }, cx - W / 2, yEvi);
+  if (jefe) {
+    caja(cx - W / 2 - 24, yJefe - TITULO, W + dere + 48, TITULO + H + 12, suZona.nombre);
+    poner({ ...deAgente(jefe), vertical: true }, cx - W / 2, yJefe); pares.forEach((a, j) => poner({ ...deAgente(a), arriba: true }, cx - W / 2 + (j + 1) * PAR, yJefe));
+  }
+  // Nivel 4: una columna por zona, con un carril a cada lado de las tarjetas
+  zonas.forEach((z, i) => { const x = x0 + i * COL + RIEL * 2 + 3; caja(x - RIEL * 2 + 6, yZonas, W + RIEL * 4 - 12, TITULO + z.agentes.length * DY, z.nombre); z.agentes.forEach((a, j) => poner(deAgente(a), x, yZonas + TITULO + j * DY)); });
+  // Nivel 5: una carpeta por proyecto y sus repos debajo
+  const yFin = yZonas + TITULO + Math.max(...zonas.map((z) => z.agentes.length), 0) * DY, yBus2 = yFin + 24, yProy = yFin + 48, yBus3 = yProy + H + 20, yRepos = yProy + H + 36, deRepo = new Map(); let xp = cx - anchoP / 2;
+  proyectos.forEach((p, i) => {
+    const w = columnas[i] * CR + 20, filas = Math.min(FILAS, p.repos.length), clave = "proyecto:" + p.nombre, x = xp; xp += w + 14;
+    caja(x, yProy - 10, w, H + 46 + filas * DR, "");
+    poner({ clave, icono: "📁", titulo: p.nombre, sub: `${p.repos.length} repo${p.repos.length === 1 ? "" : "s"}`, estado: enUso((t) => p.repos.some((r) => r.clave === t.proyecto)), vertical: true, datos: {}, ayuda: p.nombre }, x + w / 2 - WR / 2, yProy, WR);
+    p.repos.forEach((r, n) => {
+      const gh = (estado?.github?.repos || []).find((y) => y.repo === r.clave && !y.error), nodo = { clave: "repo:" + r.clave, icono: "📄", titulo: r.titulo, sub: gh ? `${gh.prs.length} PRs · ${gh.issues.length} issues` : "", estado: enUso((t) => t.proyecto === r.clave), sale: false, baja: true, datos: {}, ayuda: r.clave };
+      poner(nodo, x + 10 + RIEL + Math.floor(n / FILAS) * CR, yRepos + (n % FILAS) * DR, WR); nodo.h = HR; deRepo.set(r.clave, clave);
+    });
+  });
+  // Rutas. Solo usan pasillos sin tarjetas: entre niveles (buses) y a los lados de cada columna (rieles)
+  const J = jefe && pos["agente:tech-lead"], E = pos.evi, medio = (n) => n.y + n.h / 2, centro = (n) => n.x + n.w / 2, entra = (n, bus) => [[n.x - RIEL, bus], [n.x - RIEL, medio(n)], [n.x, medio(n)]];
+  const enPar = (n) => pares.some((a) => n === pos["agente:" + a.id]), izq = cx - W / 2 - 36, der = cx + W / 2 + dere + 36;   // orillas del recuadro del tech-lead
+  const alAgente = (o, n) => {   // desde un nivel de arriba; lo que no va al centro lo rodea
+    if (o === J && enPar(n)) return n.x < J.x + W + 50 ? [[J.x + W, medio(J)], [n.x, medio(n)]] : [[J.x + W, medio(J)], [J.x + W + RIEL, medio(J)], [J.x + W + RIEL, J.y - 8], ...entra(n, J.y - 8)];
+    if (o === J) return [[cx, J.y + H], [cx, yBus1], ...entra(n, yBus1)];
+    const sale = o === E ? yBus0 : yBusP, inicio = [[centro(o), o.y + H], [centro(o), sale]];
+    if (n === E || (n === J && o === E)) return [...inicio, [cx, sale], [cx, n.y]];
+    if (n === J) return [...inicio, [izq, yBusP], [izq, yBus0], [cx, yBus0], [cx, J.y]];
+    if (enPar(n)) return [...inicio, [centro(n), sale], [centro(n), n.y]];
+    const riel = n.x - RIEL, lado = riel > izq && riel < der ? (riel - izq < der - riel ? izq : der) : riel; return [...inicio, [lado, sale], [lado, yBus1], ...entra(n, yBus1)];
+  };
+  const bajada = x0 + Math.round(zonas.length / 2) * COL;   // pasillo entre dos zonas, para lo que baja del nivel del tech-lead a un proyecto
+  const alProyecto = (n, p) => {
+    const llega = [[centro(p), yBus2], [centro(p), p.y]], baja = [[bajada, yBus1], [bajada, yBus2], ...llega], costado = [[n.x + W, medio(n)], [n.x + W + RIEL, medio(n)]];
+    return n === J ? [[cx, J.y + H], [cx, yBus1], ...baja] : enPar(n) ? [...costado, [n.x + W + RIEL, yBus1], ...baja] : [...costado, [n.x + W + RIEL, yBus2], ...llega];
+  };
+  const aSuRepo = (p, r) => [[centro(p), p.y + H], [centro(p), yBus3], ...entra(r, yBus3)];
+  const entreAgentes = (a, b) => (a.x === b.x ? [[a.x + W, medio(a)], [a.x + W + RIEL, medio(a)], [a.x + W + RIEL, medio(b)], [b.x + W, medio(b)]] : [[a.x + W, medio(a)], [a.x + W + RIEL, medio(a)], [a.x + W + RIEL, yCruce], ...entra(b, yCruce)]);
+  // Siempre visible: la jerarquía. Las conexiones entre agentes salen al pasar el puntero o elegir uno
+  vecinosMapa = new Map(); const une = (a, b) => vecinosMapa.set(a, (vecinosMapa.get(a) || new Set([a])).add(b)), dichas = new Set();
+  for (const p of gente.l) if (p.chat) html += ruta(alAgente(pos["persona:" + p.k], E), "jer");
+  if (J) { html += ruta(alAgente(E, J), "jer"); for (const a of pares) html += ruta(alAgente(E, pos["agente:" + a.id]), "jer", `data-b="${esc(a.id)}"`);   // los de su zona dependen de EVI, no de él
+    for (const a of agentesArea()) if (a !== jefe && !pares.includes(a)) { html += ruta(alAgente(J, pos["agente:" + a.id]), "jer", `data-a="tech-lead" data-b="${esc(a.id)}"`); une("tech-lead", a.id); une(a.id, "tech-lead"); } }
+  for (const [r, p] of deRepo) html += ruta(aSuRepo(pos[p], pos["repo:" + r]), "jer");
+  for (const a of agentesArea()) for (const c of a.conexiones) { const A = pos["agente:" + a.id], B = pos["agente:" + c]; const conJefe = A === J ? B : B === J ? A : null; if (!A || !B || A === B || (conJefe && !enPar(conJefe))) continue; une(a.id, c); une(c, a.id); if (dichas.has(a.id + ">" + c)) continue; dichas.add(a.id + ">" + c); html += ruta(conJefe ? alAgente(J, conJefe) : entreAgentes(A, B), "def", `data-a="${esc(a.id)}" data-b="${esc(c)}"`); }
+  const ya = new Set(), vivo = (A, B, clase, f) => { if (A && B && A !== B && !ya.has(A.clave + B.clave + clase)) { ya.add(A.clave + B.clave + clase); html += ruta(f(A, B), clase); } };
+  for (const t of estado?.activas || []) { const A = pos["agente:" + corto(t.agente)]; if (!A) continue; if (esLlamado(t) && J) vivo(J, A, "llamado", alAgente); else { const p = pos["persona:" + gente.de.get(t)?.k]; if (deEvi(t)) { vivo(p, E, "evi", alAgente); vivo(E, A, "evi", alAgente); } else vivo(p, A, "evi", alAgente); }
+    // Al repo llega quien trabaja en él: el tech-lead, solo si en este turno no ha llamado a nadie
+    if (A === J && todas.some((x) => esLlamado(x) && x.sesion === t.sesion && x.inicio >= t.inicio)) continue;
+    const P = pos[deRepo.get(t.proyecto)], clase = esLlamado(t) ? "llamado" : "evi"; vivo(A, P, clase, alProyecto); vivo(P, pos["repo:" + t.proyecto], clase, aSuRepo);
+  }
+  $("mapaVacio").hidden = true; ponerTarjetas(lista, html, grupos); cerrarCaja(lista.map((n) => ({ x: n.x - 30, y: n.y, w: n.w + 60, h: n.h + 10 })), `todos:${area.id}:${lista.length}:${zonas.length}`); enfocarMapa(sobreMapa || seleccionado);   // el refresco no apaga lo que está bajo el puntero
+}
+// Al pasar por un agente (o elegirlo) quedan iluminadas sus conexiones
+function enfocarMapa(id) {
+  const v = modoMapa === "todos" && id ? vecinosMapa.get(id) || new Set([id]) : null; mapa.classList.toggle("foco", !!v);
+  for (const [k, el] of tarjetas) el.classList.toggle("luz", !!v && k.startsWith("agente:") && v.has(k.slice(7)));
+  for (const h of hilos.querySelectorAll(".def, .jer")) h.classList.toggle("luz", !!v && (h.dataset.a === id || h.dataset.b === id));
 }
 
 function pintarMapa() {
   if (!document.body.classList.contains("vista-mapa") || !area) return;
-  if (!agentesArea().length) {
-    const W = svg.clientWidth, H = svg.clientHeight;
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = `<text x="${(W - 392) / 2}" y="${H / 2}" text-anchor="middle" fill="#8b95a5" font-size="15">El área ${esc(area.nombre)} aún no tiene agentes.</text>`;
-    return;
-  }
-  const W = Math.max(svg.clientWidth, 900), H = Math.max(svg.clientHeight, 500);
-  const izq = 18, der = 392, arriba = 214, abajo = 186;   // deja libres los paneles flotantes
-  const est = estadoAgentes();
-  const todas = [...(estado?.activas || []), ...(estado?.recientes || [])];
-  // Columnas: origen (EVI y personas) → zonas → repos
-  const origenes = [{ id: "EVI", sub: "recibe los encargos", evi: true }];
-  for (const t of todas) {
-    if ((t.usuario || "").startsWith("EVI")) continue;
-    const id = `${t.usuario} · ${t.maquina}`;
-    if (!origenes.some((o) => o.id === id)) origenes.push({ id, sub: "Claude Code" });
-  }
-  const repos = [...new Set([...todas.map((t) => t.proyecto), ...(estado?.github?.repos || []).filter((r) => !r.error).map((r) => r.repo)].filter(Boolean))].slice(0, 12);
-  const columnas = [{ titulo: "Quién encarga", nodos: origenes.map((o) => ({ ...o, tipo: "origen" })) },
-    ...area.zonas.map((z) => ({ titulo: z.nombre, color: css(colorZona(z.id)), nodos: z.agentes.map((a) => ({ id: a.id, tipo: "agente", a })) })),
-    { titulo: "Repos", nodos: repos.map((r) => ({ id: r, tipo: "repo" })) }];
-  const maxNodos = Math.max(...columnas.map((c) => c.nodos.length)), altoUtil = Math.min(H - arriba - abajo, maxNodos * 62 + 10);
-  const anchoUtil = W - izq - der, colW = anchoUtil / columnas.length, nodoW = Math.min(170, colW - 18), nodoH = 46;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = "";
-  const gFondo = document.createElementNS(NS, "g"), gAristas = document.createElementNS(NS, "g"), gNodos = document.createElementNS(NS, "g");
-  svg.append(gFondo, gAristas, gNodos);
-  const pos = {};
-  columnas.forEach((c, i) => {
-    const x = izq + i * colW + (colW - nodoW) / 2, alto = altoUtil;
-    const paso = Math.min(nodoH + 16, alto / Math.max(1, c.nodos.length));
-    const y0 = arriba + (alto - paso * c.nodos.length) / 2;
-    gFondo.insertAdjacentHTML("beforeend", `<rect class="col-fondo" x="${x - 8}" y="${arriba - 34}" width="${nodoW + 16}" height="${alto + 44}" rx="14"></rect>
-      <text class="col-titulo" x="${x + nodoW / 2}" y="${arriba - 14}" text-anchor="middle" ${c.color ? `style="fill:${c.color}"` : ""}>${esc(c.titulo)}</text>`);
-    c.nodos.forEach((nd, k) => {
-      const y = y0 + k * paso + (paso - nodoH) / 2;
-      let clase = "", sub = "", color = c.color || "#8b95a5";
-      if (nd.tipo === "agente") { const e = est[nd.id]; clase = e?.estado || "libre"; sub = subtitulo(e); }
-      else if (nd.tipo === "origen") { sub = nd.sub; color = nd.evi ? "var(--verde)" : "var(--naranja)"; clase = todas.some((t) => t.estado === "activa" && ((nd.evi && (t.usuario || "").startsWith("EVI")) || `${t.usuario} · ${t.maquina}` === nd.id)) ? "trabajando" : ""; }
-      else { const gh = (estado?.github?.repos || []).find((r) => r.repo === nd.id && !r.error); sub = gh ? `${gh.prs.length} PRs · ${gh.issues.length} issues` : "repositorio"; color = "var(--azul)"; clase = todas.some((t) => t.estado === "activa" && t.proyecto === nd.id) ? "trabajando" : ""; }
-      const g = nodoSvg(gNodos, x, y, nodoW, nodoH, nd.id, sub, clase + (seleccionado === nd.id ? " sel" : ""), color, { id: nd.id, tipo: nd.tipo });
-      pos[nd.tipo + ":" + nd.id] = { x, y, w: nodoW, h: nodoH, g, entrada: { x, y: y + nodoH / 2 }, salida: { x: x + nodoW, y: y + nodoH / 2 } };
-    });
-  });
-  // Conexiones definidas entre agentes (de su definición) y encargos en curso
-  const aristas = [];
-  for (const a of agentesArea()) for (const c of a.conexiones) {
-    const A = pos["agente:" + a.id], B = pos["agente:" + c];
-    if (!A || !B || A === B) continue;
-    const [p1, p2] = A.x < B.x ? [A.salida, B.entrada] : A.x > B.x ? [B.salida, A.entrada] : [A.salida, { x: B.salida.x, y: B.salida.y }];
-    if (A.x === B.x) { // misma columna: curva por el costado
-      const p = document.createElementNS(NS, "path");
-      p.setAttribute("d", `M${A.salida.x},${A.salida.y} C${A.salida.x + 40},${A.salida.y} ${B.salida.x + 40},${B.salida.y} ${B.salida.x},${B.salida.y}`);
-      p.setAttribute("class", "arista"); gAristas.appendChild(p); aristas.push({ el: p, a: a.id, b: c });
-    } else aristas.push({ el: arista(gAristas, p1, p2, ""), a: a.id, b: c });
-  }
-  for (const t of estado?.activas || []) {
-    const ag = pos["agente:" + corto(t.agente)]; if (!ag) continue;
-    const deEvi = (t.usuario || "").startsWith("EVI");
-    const o = pos["origen:" + (deEvi ? "EVI" : `${t.usuario} · ${t.maquina}`)], r = pos["repo:" + t.proyecto];
-    if (o) arista(gAristas, o.salida, ag.entrada, "viva" + (deEvi ? " evi" : ""));
-    if (r) arista(gAristas, ag.salida, r.entrada, "viva");
-  }
-  // Foco: al pasar o elegir un agente se iluminan sus conexiones
-  const foco = (id) => {
-    svg.classList.toggle("foco", !!id);
-    gNodos.querySelectorAll(".nodo").forEach((n) => n.classList.remove("luz"));
-    aristas.forEach((x) => x.el.classList.remove("luz"));
-    if (!id) return;
-    const vecinos = new Set([id]);
-    for (const x of aristas) if (x.a === id || x.b === id) { x.el.classList.add("luz"); vecinos.add(x.a); vecinos.add(x.b); }
-    gNodos.querySelectorAll(".nodo").forEach((n) => { if (vecinos.has(n.dataset.id)) n.classList.add("luz"); });
-  };
-  gNodos.querySelectorAll(".nodo").forEach((n) => {
-    if (n.dataset.tipo !== "agente") return;
-    n.onmouseenter = () => foco(n.dataset.id);
-    n.onmouseleave = () => foco(seleccionado);
-    n.onclick = () => seleccionar(n.dataset.id);
-  });
-  foco(seleccionado);
+  document.body.classList.toggle("mapa-flujo", modoMapa === "flujo");
+  for (const b of $("mapaModos").children) b.setAttribute("aria-pressed", b.dataset.mapa === modoMapa);
+  modoMapa === "flujo" ? pintarFlujo() : pintarTodos();
 }
+$("mapaModos").onclick = (ev) => { const b = ev.target.closest("[data-mapa]"); if (!b) return; modoMapa = b.dataset.mapa; localStorage.setItem("fabrica.mapa", modoMapa); if (modoMapa === "flujo" && seleccionado) seleccionar(null); pintarMapa(); };
+$("mapaEnc").onchange = (ev) => { encMapa = ev.target.value; pintarMapa(); };
+$("mapaZoom").onclick = (ev) => { const z = ev.target.closest("[data-z]")?.dataset.z; if (z) z === "todo" ? encajarMapa() : acercarMapa(z === "mas" ? 1.25 : 0.8); };
+mapa.addEventListener("wheel", (ev) => { ev.preventDefault(); const r = mapa.getBoundingClientRect(); acercarMapa(Math.exp(-ev.deltaY * (ev.deltaMode ? 0.04 : 0.0012)), ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+let arrastre = null;
+mapa.addEventListener("pointerdown", (ev) => { if (ev.button || !ev.isPrimary) return; arrastre = { x: ev.clientX, y: ev.clientY, vx: vistaMapa.x, vy: vistaMapa.y, va: false }; });
+mapa.addEventListener("pointermove", (ev) => {
+  if (!arrastre || !ev.isPrimary) return; const dx = ev.clientX - arrastre.x, dy = ev.clientY - arrastre.y;
+  if (!arrastre.va && Math.hypot(dx, dy) > 5) { arrastre.va = true; mapa.setPointerCapture(ev.pointerId); mapa.classList.add("arrastra"); }   // se captura solo al mover: un clic quieto sigue siendo de la tarjeta
+  if (arrastre.va) { vistaMapa.x = arrastre.vx + dx; vistaMapa.y = arrastre.vy + dy; vistaMapa.movida = true; verMapa(); }
+});
+for (const t of ["pointerup", "pointercancel"]) mapa.addEventListener(t, () => { arrastre = null; mapa.classList.remove("arrastra"); });
+const agenteBajo = (ev) => ev.target.closest?.(".nodo")?.dataset.agente;
+mapa.addEventListener("pointerover", (ev) => enfocarMapa((sobreMapa = agenteBajo(ev) || null) || seleccionado)); mapa.addEventListener("pointerleave", () => { sobreMapa = null; enfocarMapa(seleccionado); });
+lienzoMapa.addEventListener("click", async (ev) => {
+  const n = ev.target.closest(".nodo"); if (!n) return;
+  if (n.dataset.agente) return seleccionar(n.dataset.agente);
+  if (!n.dataset.enc) return;
+  encElegido = n.dataset.enc; encFirma = ""; $("dlgEncargos").showModal(); await pintarEncargos();
+  const m = n.dataset.miembro && [...$("encDetalle").querySelectorAll(".integrante")].find((x) => x.dataset.id === n.dataset.miembro); if (m) { m.open = true; m.scrollIntoView({ block: "center" }); }
+});
 
 // ================================================================== tema claro / oscuro
 function temaActual() { return document.documentElement.dataset.tema === "claro" ? "claro" : "oscuro"; }
@@ -1149,14 +2004,16 @@ async function consultar() {
     $("vivo").classList.remove("caida");
   } catch { $("vivo").textContent = "Sin conexión"; $("vivo").classList.add("caida"); }
   if (motor) {
-    try { const r = await fetch("../encargos/api/encargos", { cache: "no-store" }); if (r.ok) encargos = await r.json(); } catch { /* sin motor */ }
+    try { const r = await fetch("../encargos/api/encargos?todos=1", { cache: "no-store" }); if (r.ok) encargos = await r.json(); } catch { /* sin motor */ }
   }
-  pintarResumen(); pintarTabla(); pintarSeguimiento(); pintarMapa();
+  pintarResumen(); pintarTabla(); pintarSeguimiento(); pintarEncargos(); pintarMapa();
   if (seleccionado && $("detalle").classList.contains("on")) seleccionarSilencioso();
+  if ($("detalle").classList.contains("on") && $("detalle").dataset.persona) mostrarPersona(false);
+  refrescarCharla(); refrescarReportes();
 }
 function seleccionarSilencioso() { seleccionar(seleccionado, false); }
 
-// Seguimiento: si la página llega por la puerta de EVI (admin), lee los encargos del motor. Los encargos se hacen desde el chat.
+// Seguimiento: si la página llega por la puerta de EVI (admin), lee los encargos del motor. Al tech-lead también se le encarga desde el chat.
 async function iniciarMotor() {
   try {
     const r = await fetch("../encargos/api/opciones", { cache: "no-store" });
